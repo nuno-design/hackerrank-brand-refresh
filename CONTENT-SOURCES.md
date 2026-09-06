@@ -16,3 +16,5 @@ Screen reports 77 roles, 260+ skills, and 7,000+ questions. The product cards us
 The source homepage and signup page differ on community size; this draft deliberately makes no numerical community claim. Chakra’s hiring decisions remain with the customer’s team. Demo availability and video autoplay depend on the external services and browser.
 
 Cosmetic scope deferred: original mark geometry, blue palette, and four abstract editorial illustrations. Existing CSS is byte-for-byte preserved. SOURCES.md documents the inherited artwork and font licenses.
+
+Header follow-up: supplied screenshot sets Products, Solutions, Resources, Pricing, Human Data; Log In, Request Demo, Create a free account. Pricing, Human Data (Astra), and signup destinations verified from https://www.hackerrank.com/ on September 6, 2026. Header-only responsive breakpoint accommodates the additional actions.

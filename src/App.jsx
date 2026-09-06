@@ -520,9 +520,16 @@ function SmoothScroll() {
 
 const HEADER_TABS = [
   { label: "Products", href: "#products" },
-  { label: "Chakra", href: "#chakra" },
-  { label: "Developers", href: WORK },
+  { label: "Solutions", href: "#skills" },
   { label: "Resources", href: "#resources" },
+  { label: "Pricing", href: `${HACKERRANK}/work/pricing` },
+  { label: "Human Data", href: `${HACKERRANK}/astra` },
+];
+
+const HEADER_ACTIONS = [
+  { label: "Log In", href: LOGIN, className: "header-login-link" },
+  { label: "Request Demo", href: CONTACT, className: "header-login-button" },
+  { label: "Create a free account", href: `${HACKERRANK}/get-started`, className: "header-login-button header-signup-button" },
 ];
 
 const FONT_OPTIONS = [
@@ -840,9 +847,11 @@ function Header() {
           ))}
         </nav>
         <nav className="desktop-nav secondary-nav" aria-label="Quick links">
-          <a className="header-login-button" href={LOGIN}>
-            <span>Log in</span>
-          </a>
+          {HEADER_ACTIONS.map(({ label, href, className }) => (
+            <a className={className} href={href} key={label}>
+              <span>{label}</span>
+            </a>
+          ))}
         </nav>
         <button
           className="menu-toggle"
@@ -864,7 +873,7 @@ function Header() {
       >
         {[
           ...HEADER_TABS.map(({ label, href }) => [label, href]),
-          ["Log in", LOGIN],
+          ...HEADER_ACTIONS.map(({ label, href }) => [label, href]),
         ].map(([label, href]) => (
           <a key={label} href={href} onClick={() => setMenuOpen(false)}>
             {label}
@@ -1405,7 +1414,7 @@ function Footer() {
   ][logoStage];
   const columns = [
     ["Products", [["Chakra", CHAKRA], ["Screen", "/products/screen"], ["Interview", "/products/interview"], ["SkillUp", "/products/skillup"], ["Engage", "/products/engage"]]],
-    ["Developers", [["Join the community", WORK], ["Role guides", "/roles-directory/"], ["Log in", LOGIN], ["Support", "https://support.hackerrank.com"]]],
+    ["Developers", [["Join the community", WORK], ["Role guides", "/roles-directory/"], ...HEADER_ACTIONS.map(({ label, href }) => [label, href]), ["Support", "https://support.hackerrank.com"]]],
     ["Resources", [["Blog", "/blog/"], ["Customer stories", "/customers/"], ["Skills report", "/reports/developer-skills-report-2025"], ["Chakra questions", `${CHAKRA}/#faqs`]]],
     ["Get started", [["Request a demo", CONTACT], ["Free trial", "/work/free-trial"], ["Privacy", "/about-us/privacy"], ["Terms", "/terms-of-service/"]]],
   ];

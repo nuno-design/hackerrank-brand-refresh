@@ -4745,3 +4745,20 @@ h3.eyebrow {
     transition: none;
   }
 }
+
+/* Header content expansion: preserve existing controls and palette. */
+:root .secondary-nav .header-login-button.header-signup-button,
+:root[data-theme] .secondary-nav .header-login-button.header-signup-button {
+  background: var(--primary-cta);
+  border-color: var(--primary-cta);
+  color: #fff;
+}
+:root .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible),
+:root[data-theme] .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible) {
+  background: var(--primary-cta-hover);
+  color: #fff;
+}
+@media (max-width: 1050px) {
+  .site-header .desktop-nav { display: none; }
+  .site-header .menu-toggle { display: flex; margin-left: auto; }
+}
