@@ -89,7 +89,7 @@
   font-weight: 400;
   --paper: #ffffff;
   --ink: #1a1a1a;
-  --primary-cta: #2d2df9;
+  --primary-cta: #16ad55;
   --selection-bg: var(--primary-cta);
   /* Hover derived from the base, not specified: same hue, ~12% darker. */
   --primary-cta-hover: color-mix(in srgb, var(--primary-cta) 88%, #000);
@@ -4749,16 +4749,34 @@ h3.eyebrow {
 /* Header content expansion: preserve existing controls and palette. */
 :root .secondary-nav .header-login-button.header-signup-button,
 :root[data-theme] .secondary-nav .header-login-button.header-signup-button {
-  background: var(--primary-cta);
-  border-color: var(--primary-cta);
+  background: #000;
+  border-color: #000;
   color: #fff;
 }
 :root .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible),
 :root[data-theme] .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible) {
-  background: var(--primary-cta-hover);
+  background: #242424;
   color: #fff;
 }
 @media (max-width: 1050px) {
   .site-header .desktop-nav { display: none; }
   .site-header .menu-toggle { display: flex; margin-left: auto; }
 }
+
+/* HackerRank brand mark and compact account action group. */
+.brand .logo-mark {
+  width: 34px;
+  height: 21px;
+  background: none;
+  mask: none;
+  -webkit-mask: none;
+}
+.logo-mark img { display: block; width: 100%; height: 100%; }
+.logo-mark .hr-logo-dark { display: none; }
+:root[data-theme="dark"] .logo-mark .hr-logo-light { display: none; }
+:root[data-theme="dark"] .logo-mark .hr-logo-dark { display: block; }
+.site-header .secondary-nav { gap: 12px; }
+.site-header .header-login-link { margin-right: 8px; }
+:root .button-dark { background: #000; color: #fff; }
+:root .button-dark:is(:hover, :focus-visible) { background: #242424; color: #fff; }
+.blog-card-artwork img { filter: hue-rotate(-105deg); }

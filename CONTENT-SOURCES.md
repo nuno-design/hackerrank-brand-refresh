@@ -18,3 +18,5 @@ The source homepage and signup page differ on community size; this draft deliber
 Cosmetic scope deferred: original mark geometry, blue palette, and four abstract editorial illustrations. Existing CSS is byte-for-byte preserved. SOURCES.md documents the inherited artwork and font licenses.
 
 Header follow-up: supplied screenshot sets Products, Solutions, Resources, Pricing, Human Data; Log In, Request Demo, Create a free account. Pricing, Human Data (Astra), and signup destinations verified from https://www.hackerrank.com/ on September 6, 2026. Header-only responsive breakpoint accommodates the additional actions.
+
+Brand pass: user-supplied HR_logo.svg replaces the header, favicon, and interactive footer geometry. Original white-on-dark artwork retained; light-surface copy changes the H to ink. Brand accents use green; CTAs use black. Header actions use 12px gaps and the trial action links to /work/free-trial. Existing editorial art receives a CSS hue shift.

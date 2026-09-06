@@ -529,7 +529,7 @@ const HEADER_TABS = [
 const HEADER_ACTIONS = [
   { label: "Log In", href: LOGIN, className: "header-login-link" },
   { label: "Request Demo", href: CONTACT, className: "header-login-button" },
-  { label: "Create a free account", href: `${HACKERRANK}/get-started`, className: "header-login-button header-signup-button" },
+  { label: "Try for free", href: `${HACKERRANK}/work/free-trial`, className: "header-login-button header-signup-button" },
 ];
 
 const FONT_OPTIONS = [
@@ -678,7 +678,7 @@ function FontSwitcher() {
 }
 
 function LogoMark() {
-  return <span className="logo-mark" aria-hidden="true" />;
+  return <span className="logo-mark" aria-hidden="true"><img className="hr-logo-light" src="/assets/HR_logo-light.svg" alt="" /><img className="hr-logo-dark" src="/assets/HR_logo.svg" alt="" /></span>;
 }
 
 function Brand({ light = false }) {
@@ -1410,7 +1410,7 @@ function Footer() {
     "Explore the HackerRank blueprint",
     "Explore the living mosaic inside HackerRank",
     "Explore the rotating 3D HackerRank logo",
-    "Return to the blue HackerRank logo",
+    "Return to the green HackerRank logo",
   ][logoStage];
   const columns = [
     ["Products", [["Chakra", CHAKRA], ["Screen", "/products/screen"], ["Interview", "/products/interview"], ["SkillUp", "/products/skillup"], ["Engage", "/products/engage"]]],
