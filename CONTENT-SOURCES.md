@@ -1,0 +1,18 @@
+# Content adaptation — September 6, 2026
+
+Copy is condensed and rewritten for the existing design, not reproduced wholesale.
+
+| Existing section | Content now | Source |
+| --- | --- | --- |
+| Hero and four entry cards | HackerRank, developers, Chakra, hiring, growth | https://www.hackerrank.com/ |
+| Experts / video and roles | Chakra, product video, four actual interview trials | https://www.chakra.sh/ |
+| Benchmark cards | Chakra, Screen, Interview | https://www.chakra.sh/ ; https://www.hackerrank.com/products/screen ; https://www.hackerrank.com/products/interview |
+| Enterprise cards | SkillUp, Engage, connected hiring | https://www.hackerrank.com/products/skillup ; https://www.hackerrank.com/products/engage ; https://www.hackerrank.com/products/screen |
+| Editorial cards | Report, blog, role directory, customer resources | https://www.hackerrank.com/reports/developer-skills-report-2025 ; https://www.hackerrank.com/blog/ ; https://www.hackerrank.com/roles-directory/ ; https://www.hackerrank.com/customers/ |
+| Press cards | Chakra setup, rubric, integrity, human review | https://www.chakra.sh/ |
+
+Screen reports 77 roles, 260+ skills, and 7,000+ questions. The product cards use full decorative rules, not fabricated performance percentages. Chakra trial links and video ID were extracted from its current homepage. Generic editorial categories replace invented publication dates. No Mercor pay figures, hiring counts, press stories, or model rankings are carried forward.
+
+The source homepage and signup page differ on community size; this draft deliberately makes no numerical community claim. Chakra’s hiring decisions remain with the customer’s team. Demo availability and video autoplay depend on the external services and browser.
+
+Cosmetic scope deferred: original mark geometry, blue palette, and four abstract editorial illustrations. Existing CSS is byte-for-byte preserved. SOURCES.md documents the inherited artwork and font licenses.

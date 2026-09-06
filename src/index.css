@@ -1,0 +1,4747 @@
+:root {
+  --font-sf-pro:
+    "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    system-ui, "Helvetica Neue", Arial, sans-serif;
+  --site-font: var(--font-sf-pro);
+  /* Card headings can run on a face of their own, and cycling a typeface points
+     this at the chosen face so the whole page previews in one.
+     
+     Follows --site-font rather than holding a serif of its own. It used to
+     default to Spectral, which made the card headings serif on SF Pro while
+     every other face in the cycler set them to itself — the default was the one
+     setting that showed two families at once, and it read as a bug rather than
+     as a pairing. Spectral is still one press away in the cycler. */
+  --display-font: var(--site-font);
+}
+@font-face {
+  font-family: "Suisse Intl Local";
+  src: url("/assets/fonts/cycler/suisse-intl-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aktiv Grotesk Local";
+  src: url("/assets/fonts/cycler/aktiv-grotesk-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Amiamie Local";
+  src: url("/assets/fonts/cycler/amiamie-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Apfel Grotezk Local";
+  src: url("/assets/fonts/cycler/apfel-grotezk-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+/* Junicode is self-hosted rather than pulled from a package: it is OFL, but it
+   has no Fontsource build, so the variable roman comes straight from the
+   project's own release. */
+/* Paragon, from the designer's own foundry at fonderiz.fr, OFL 1.1. */
+@font-face {
+  font-family: "Paragon Local";
+  src: url("/assets/fonts/cycler/paragon-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+/* Gambarino, Theo Guillard for Indian Type Foundry, taken from Fontshare -
+   the same source as Supreme above, free for personal and commercial use. */
+@font-face {
+  font-family: "Gambarino Local";
+  src: url("/assets/fonts/cycler/gambarino-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Junicode Local";
+  src: url("/assets/fonts/cycler/junicode-vf-roman.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Supreme Local";
+  src: url("/assets/fonts/cycler/supreme-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  /* Body copy defaults to SF Pro. The sans group below opts back in to the
+     chosen face; every serif therefore stays display-only WITHOUT having to be
+     listed - a new serif added to the cycler is correct by default, which the
+     old serif-allowlist was not (it silently missed 12 faces). */
+  --body-font: var(--font-sf-pro);
+  font-family: var(--body-font);
+  font-size: 14px;
+  color: #1a1a1a;
+  background: #ffffff;
+  font-synthesis: none;
+  font-weight: 400;
+  --paper: #ffffff;
+  --ink: #1a1a1a;
+  --primary-cta: #2d2df9;
+  --selection-bg: var(--primary-cta);
+  /* Hover derived from the base, not specified: same hue, ~12% darker. */
+  --primary-cta-hover: color-mix(in srgb, var(--primary-cta) 88%, #000);
+  /* Edge colour, deliberately well below --primary-cta: at 1.5px on a mark
+     scaled ~8.6x, anything under ~2:1 against the fill reads as no stroke at
+     all. Measured 2.03:1 here and 2.08:1 in dark, so the rim lands the same
+     either way. Distinct from --primary-cta-hover, which goes LIGHTER in dark
+     mode and so cannot serve as a "darker than the fill" stroke. */
+  --primary-cta-edge: color-mix(in srgb, var(--primary-cta) 58%, #000);
+  --muted: #81817f;
+  --line: #dededb;
+  --page-width: 1200px;
+}
+:root[data-typeface="sf-pro"] {
+  --site-font: var(--font-sf-pro);
+  /* Every other face in the cycler points the display face at itself; this one
+     was the sole exception, which is what left the card headings on Spectral
+     whenever SF Pro was selected. */
+  --display-font: var(--site-font);
+}
+:root[data-typeface="suisse"] {
+  --site-font: "Suisse Intl Local", Arial, sans-serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="aktiv-grotesk"] {
+  --site-font: "Aktiv Grotesk Local", Arial, sans-serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="amiamie"] {
+  --site-font: "Amiamie Local", Arial, sans-serif;
+  /* Amiamie ships one static 400 cut, so font-weight is inert here - it renders
+     identically at 100-700. Grayscale antialiasing is the only lever that
+     actually thins the glyphs; the rest of the site keeps the OS default. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="apfel-grotezk"] {
+  --site-font: "Apfel Grotezk Local", Arial, sans-serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="supreme"] {
+  --site-font: "Supreme Local", Arial, sans-serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="inter"] {
+  --site-font: "Inter Variable", Inter, Arial, sans-serif;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 14;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="inter-display"] {
+  --site-font: "Inter Variable", Inter, Arial, sans-serif;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 32;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="geist"] {
+  --site-font: "Geist Variable", Geist, Arial, sans-serif;
+  --display-font: var(--site-font);
+}
+/* Serifs. Lora is bundled through Fontsource under the OFL. The rest are named
+   rather than shipped: they are trial, retail or Apple system faces that this
+   project has no redistribution licence for, so they render for viewers who
+   already own them and fall back to a generic serif for everyone else - the
+   same arrangement SF Pro has always had here. */
+:root[data-typeface="lora"] {
+  --site-font: "Lora Variable", Lora, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="mackinac"] {
+  --site-font:
+    "P22 Mackinac Pro", "FONTSPRING DEMO - P22 Mackinac Pro Book",
+    "P22 Mackinac", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="gelica"] {
+  --site-font: Gelica, "FONTSPRING DEMO - Gelica Rg", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="romie"] {
+  --site-font: Romie, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="american-typewriter"] {
+  --site-font: "American Typewriter", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="loretta"] {
+  --site-font: Loretta, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="louize"] {
+  --site-font: Louize, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="baskerville"] {
+  --site-font: Baskerville, "Libre Baskerville", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="petrona"] {
+  --site-font: "Petrona Variable", Petrona, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="eb-garamond"] {
+  --site-font: "EB Garamond Variable", "EB Garamond", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="zilla-slab"] {
+  --site-font: "Zilla Slab", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="spectral"] {
+  --site-font: Spectral, Georgia, serif;
+  --display-font: var(--site-font);
+}
+/* The sans faces - the only ones whose body copy uses the chosen face.
+   Classified by each stack's generic fallback (sans-serif vs serif),
+   not by name: 9 sans, 24 serif at time of writing. */
+:root:is(
+    [data-typeface="sf-pro"],
+    [data-typeface="suisse"],
+    [data-typeface="aktiv-grotesk"],
+    [data-typeface="amiamie"],
+    [data-typeface="apfel-grotezk"],
+    [data-typeface="supreme"],
+    [data-typeface="inter"],
+    [data-typeface="inter-display"],
+    [data-typeface="geist"]
+  ) {
+  --body-font: var(--site-font);
+}
+/* Display scale: headings from 34px up, and the large metric figures. */
+.home-hero-heading,
+.section-heading,
+.experts-lede > h2,
+.blog-feature-title,
+.footer-invitation,
+.stat-value,
+.expert-proof-value {
+  font-family: var(--site-font);
+}
+/* Per-face display weight. Some serifs set much heavier than others at 34px+,
+   so each can drop a step without touching body copy (SF Pro, always 400).
+   Values are only set where a lighter cut actually exists on the machine -
+   browsers never synthesise a lighter face, so an unavailable weight is a
+   silent no-op. Gelica renders 6 distinct faces across 100-700, Loretta 5. */
+:root {
+  --display-weight: 400;
+  --text-weight: 400;
+}
+:root[data-typeface="gelica"] {
+  --display-weight: 300;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="loretta"] {
+  --display-weight: 200;
+  /* Loretta's 400 reads heavy at text sizes as well, not just display ones. */
+  --text-weight: 300;
+  --display-font: var(--site-font);
+}
+/* Scoped through :root so it outranks the per-element font-weight: 400
+   declarations further down the sheet, which would otherwise win on order. */
+:root
+  :is(
+    .home-hero-heading,
+    .section-heading,
+    .experts-lede > h2,
+    .blog-feature-title,
+    .footer-invitation,
+    .stat-value,
+    .expert-proof-value,
+    .home-hero-card-title,
+    .apex-board-title,
+    .blog-card-title,
+    .press-card-title,
+    .footer-column h2,
+    .latest-roles-head h3
+  ) {
+  font-weight: var(--display-weight);
+}
+:root[data-typeface="junicode"] {
+  --site-font: "Junicode Local", Junicode, Georgia, serif;
+  --display-font: var(--site-font);
+}
+/* Named but not shipped, like the trial and retail serifs above: no open
+   licence or package was found for these, and none is installed here, so they
+   fall back to Georgia until a licensed copy exists on the machine. */
+:root[data-typeface="paragon"] {
+  --site-font: "Paragon Local", Paragon, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="remark"] {
+  --site-font: Remark, "Remark Serif", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="superior-serif"] {
+  --site-font: "Superior Serif", "LT Superior Serif", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="meta-old-french"] {
+  --site-font: "Meta Old French", "MetaOldFrench", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="cambo"] {
+  --site-font: Cambo, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="goudy-bookletter"] {
+  --site-font: "Goudy Bookletter 1911", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="karma"] {
+  --site-font: Karma, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="crimson-pro"] {
+  --site-font: "Crimson Pro Variable", "Crimson Pro", Georgia, serif;
+  --display-font: var(--site-font);
+}
+/* Named but not shipped. Recoleta is installed here only as an unlicensed
+   fonnts.com copy; Gambarino and Lastik are Pangram Pangram faces that are free
+   to try for personal use but need a bought licence to embed. */
+:root[data-typeface="recoleta"] {
+  --site-font: Recoleta, "FONTSPRING DEMO - Recoleta", Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="gambarino"] {
+  --site-font: "Gambarino Local", Gambarino, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="lastik"] {
+  --site-font: Lastik, "PP Lastik", Georgia, serif;
+  --display-font: var(--site-font);
+}
+/* Cooper BT is Bitstream's retail cut of Oswald Cooper's face - no open licence
+   and not installed here, so it falls back to Georgia. The stack names the
+   common vendor spellings first, then Cooper Black, which some Office installs
+   carry. */
+:root[data-typeface="cooper-bt"] {
+  --site-font:
+    "Cooper BT", CooperBT, "Cooper Black", "Cooper Std", Cooper, Georgia, serif;
+  --display-font: var(--site-font);
+}
+/* Both name the Light cut explicitly: these are static retail families, so the
+   light weight only resolves if the viewer has that face installed under this
+   name - the site's own font-weight stays 400 either way. */
+:root[data-typeface="mondia-light"] {
+  --site-font: "Mondia Light", Mondia, Georgia, serif;
+  --display-font: var(--site-font);
+}
+:root[data-typeface="verona-serial-light"] {
+  --site-font:
+    "Verona Serial Light", "VeronaSerial-Light", "Verona Serial", Verona,
+    Georgia, serif;
+  --display-font: var(--site-font);
+}
+* {
+  box-sizing: border-box;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+  clip-path: inset(0 0 100% 0);
+  animation: theme-reveal 0.56s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes theme-reveal {
+  to {
+    clip-path: inset(0);
+  }
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  font-weight: var(--text-weight);
+}
+/* Film grain. An SVG fractalNoise tile composited in CSS - ~1KB, no JS, no RAF
+   and no WebGL context, so it costs nothing to scroll past. soft-light keeps it
+   neutral over both the paper background and the dark video.
+   Knobs: --grain-opacity for strength, the 180px tile for coarseness. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity, 0.055);
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+@media print {
+  body::after {
+    display: none;
+  }
+}
+body,
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button,
+input {
+  font: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  color: inherit;
+}
+button,
+a {
+  outline-offset: 6px;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--primary-cta);
+}
+button {
+  cursor: pointer;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 400;
+}
+::selection {
+  background: var(--selection-bg);
+  color: #fff;
+  text-shadow: none;
+}
+.page-width {
+  width: calc(100% - 96px);
+  max-width: var(--page-width);
+  margin-inline: auto;
+}
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: -100px;
+  left: 20px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: white;
+}
+.skip-link:focus {
+  top: 15px;
+}
+.font-switcher {
+  position: fixed;
+  z-index: 45;
+  left: 18px;
+  bottom: 18px;
+  display: grid;
+  grid-template-columns: 30px minmax(92px, auto) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid rgb(26 26 26 / 0.12);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 5px 24px rgb(0 0 0 / 0.06);
+  backdrop-filter: blur(18px);
+  font-family: var(--body-font);
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s,
+    font-family 0.15s ease;
+}
+
+.font-switcher.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+.font-switcher button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ink);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+}
+.font-switcher-name {
+  color: var(--ink);
+}
+.font-switcher-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Scroll progress hairline. Sits above .site-header (z-index 30) rather than
+   inside it: the header fades itself out on scroll-down, and a child cannot
+   escape its parent's opacity - the bar would vanish exactly while you scroll.
+   scaleX rather than width, so it never triggers layout. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 31;
+  /* Thicker than the site's 1px hairlines on purpose: this one is a control,
+     not a divider, and at 1px it read as a rendering artifact. */
+  height: 2px;
+  pointer-events: none;
+}
+.scroll-progress > i {
+  display: block;
+  height: 100%;
+  background: var(--primary-cta);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  isolation: isolate;
+  background: var(--paper);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.28s ease,
+    transform 0.34s cubic-bezier(0.25, 0.1, 0.25, 1),
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.site-header.is-hidden:not(.menu-open) {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  pointer-events: none;
+}
+.site-header.menu-open {
+  transform: translate3d(0, 0, 0);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(22px);
+}
+.header-inner {
+  position: relative;
+  z-index: 1;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--primary-cta);
+}
+.logo-mark {
+  --brand-gradient-light: color-mix(in srgb, var(--primary-cta) 38%, #fff);
+  --brand-gradient-base: var(--primary-cta);
+  --brand-gradient-deep: color-mix(in srgb, var(--primary-cta) 76%, #000);
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 24px;
+  background: linear-gradient(
+    135deg,
+    var(--brand-gradient-light) 0%,
+    var(--brand-gradient-base) 52%,
+    var(--brand-gradient-deep) 100%
+  );
+  -webkit-mask: url("/assets/mercor-logo.svg") center / contain no-repeat;
+  mask: url("/assets/mercor-logo.svg") center / contain no-repeat;
+}
+.brand .logo-mark {
+  width: 24px;
+  height: 22px;
+}
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 13px;
+}
+.desktop-nav a {
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.desktop-nav a:hover {
+  color: var(--muted);
+}
+.primary-nav .nav-tab:hover,
+.primary-nav .nav-tab:focus-visible {
+  color: var(--primary-cta);
+}
+.category-nav {
+  gap: 28px;
+}
+.nav-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.nav-chevron {
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 1px solid #aeb0b7;
+  border-bottom: 1px solid #aeb0b7;
+  transform: rotate(45deg);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.nav-tab:hover .nav-chevron,
+.nav-tab:focus-visible .nav-chevron {
+  border-color: var(--primary-cta);
+}
+.secondary-nav {
+  margin-left: auto;
+  gap: 31px;
+}
+.secondary-nav .header-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  /* The shadow hangs below the box, so a geometrically centred label reads
+     high. Top padding moves the centred content down by half the shadow's
+     y-offset to compensate. This tracks the shadow, not the font, so it stays
+     correct when the typeface switcher changes the face. */
+  padding: 1px 16px 0;
+  border-radius: 4px;
+  border: 1px solid rgb(26 26 26 / 0.1);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 1.5px rgb(0 0 0 / 0.1);
+  font-weight: 400;
+  line-height: 1;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.secondary-nav .header-login-button:hover {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 2.5px rgb(0 0 0 / 0.11);
+  transform: translateY(-1px);
+}
+.menu-toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 10px 0;
+}
+.back-to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* Text glyphs were swapped for lucide icons; size them to the text they sit in
+   so they keep pace with the runtime typeface switcher. */
+span > svg.lucide {
+  display: block;
+  width: 1em;
+  height: 1em;
+  stroke-width: 1.5;
+}
+/* Wrapping spans were tuned around the metrics of the glyphs they used to
+   hold; centre the icon in the span instead of hanging it off the baseline. */
+:is(
+    .mobile-nav a,
+    .mini-foot,
+    .mini-job,
+    .home-hero-card-title,
+    .quiet-link,
+    .service-links a,
+    .resource-title h3,
+    .footer-invitation,
+    .back-to-top,
+    .menu-toggle
+  )
+  > span:has(> svg.lucide) {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1;
+}
+.home-hero-card-title > span:has(> svg.lucide),
+.mobile-nav[hidden] {
+  display: none;
+}
+.mobile-nav {
+  padding-bottom: 24px;
+}
+.mobile-nav a {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: 20px;
+}
+.home-hero {
+  min-height: 100svh;
+  padding: 128px 0 0;
+}
+.home-hero-inner {
+  width: calc(100% - 96px);
+  max-width: var(--page-width);
+  min-height: calc(100svh - 128px);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+.home-hero-top {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 0;
+}
+.home-hero-heading {
+  grid-column: 1 / span 3;
+  max-width: 620px;
+  color: var(--ink);
+  font-size: 48px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+.home-hero-supporting {
+  grid-column: 4;
+  max-width: none;
+  margin-top: 8px;
+  padding-inline: 18px;
+}
+.home-hero-supporting > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.home-hero-supporting-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+.home-hero-supporting-link:hover,
+.home-hero-supporting-link:focus-visible {
+  color: var(--primary-cta);
+}
+.home-hero-supporting-link > svg {
+  /* No vertical nudge. align-items:center centres the icon on the text; any
+     translateY here reads as the icon sitting low. */
+  width: 1.08em;
+  height: 1.08em;
+  stroke-width: 1.75;
+  transition: transform 0.2s ease;
+}
+.home-hero-supporting-link:hover > svg,
+.home-hero-supporting-link:focus-visible > svg {
+  transform: translate(3px, -3px);
+}
+.home-hero-grid {
+  flex: none;
+  min-height: 0;
+  margin-top: 96px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.home-hero-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 20px;
+  border-left: 1px solid var(--line);
+}
+:is(.apex-board, .enterprise-track, .blog-card, .press-card) {
+  position: relative;
+  isolation: isolate;
+  color: inherit;
+  text-decoration: none;
+}
+:is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card)::before {
+  content: "";
+  position: absolute;
+  inset: -16px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  /* Low-opacity monochrome noise dithers the 8-bit colour ramp, preventing
+     broad horizontal bands without reading as a visible texture. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E"),
+    linear-gradient(
+    to bottom,
+    var(--primary-cta) 0%,
+    color-mix(in srgb, var(--primary-cta) 90.25%, transparent) 3.25%,
+    color-mix(in srgb, var(--primary-cta) 81%, transparent) 6.5%,
+    color-mix(in srgb, var(--primary-cta) 72.25%, transparent) 9.75%,
+    color-mix(in srgb, var(--primary-cta) 64%, transparent) 13%,
+    color-mix(in srgb, var(--primary-cta) 56.25%, transparent) 16.25%,
+    color-mix(in srgb, var(--primary-cta) 49%, transparent) 19.5%,
+    color-mix(in srgb, var(--primary-cta) 42.25%, transparent) 22.75%,
+    color-mix(in srgb, var(--primary-cta) 36%, transparent) 26%,
+    color-mix(in srgb, var(--primary-cta) 30.25%, transparent) 29.25%,
+    color-mix(in srgb, var(--primary-cta) 25%, transparent) 32.5%,
+    color-mix(in srgb, var(--primary-cta) 20.25%, transparent) 35.75%,
+    color-mix(in srgb, var(--primary-cta) 16%, transparent) 39%,
+    color-mix(in srgb, var(--primary-cta) 12.25%, transparent) 42.25%,
+    color-mix(in srgb, var(--primary-cta) 9%, transparent) 45.5%,
+    color-mix(in srgb, var(--primary-cta) 6.25%, transparent) 48.75%,
+    color-mix(in srgb, var(--primary-cta) 4%, transparent) 52%,
+    color-mix(in srgb, var(--primary-cta) 2.25%, transparent) 55.25%,
+    color-mix(in srgb, var(--primary-cta) 1%, transparent) 58.5%,
+    color-mix(in srgb, var(--primary-cta) 0.25%, transparent) 61.75%,
+    transparent 65%
+    );
+  background-repeat: repeat, no-repeat;
+  background-size: 128px 128px, 100% 100%;
+  background-blend-mode: soft-light, normal;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+.home-hero-card::before {
+  bottom: 10%;
+  background-size: 128px 128px, 100% 99%;
+  background-repeat: repeat, no-repeat;
+}
+.apex-board::before {
+  bottom: 12%;
+  background-size: 128px 128px, 100% 80%;
+  background-repeat: repeat, no-repeat;
+}
+.enterprise-track::before {
+  bottom: auto;
+  height: 180px;
+}
+.blog-card::before {
+  top: 0;
+  bottom: auto;
+  height: 50%;
+  background: linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0) 42.3%,
+    rgba(171, 185, 253, 0.339609) 60.06%,
+    rgba(89, 111, 255, 0.699873) 80.94%,
+    #2626d6 100%
+  );
+  border-radius: 0;
+  transform: none;
+}
+:is(.apex-board, .enterprise-track, .blog-card, .press-card):is(:focus-visible, :has(:focus-visible))::before {
+  opacity: 1;
+}
+:root .apex-board:is(:focus-visible, :has(:focus-visible)) .apex-board-title,
+:root .apex-board:is(:focus-visible, :has(:focus-visible)) .apex-board-title > span,
+:root .enterprise-track:is(:focus-visible, :has(:focus-visible)) .enterprise-track-icon,
+:root .press-card:is(:focus-visible, :has(:focus-visible)) .press-card-outlet {
+  color: #fff;
+}
+.apex-board:is(:focus-visible, :has(:focus-visible)) .apex-board-description {
+  color: #fff;
+}
+.home-hero-card:focus-visible::before {
+  opacity: 1;
+}
+.home-hero-card:focus-visible .home-hero-card-eyebrow {
+  color: #fff;
+}
+@media (hover: hover) {
+  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card):hover::before {
+    opacity: 1;
+  }
+  .home-hero-card:hover .home-hero-card-eyebrow {
+    color: #fff;
+  }
+  :root .apex-board:hover .apex-board-title,
+  :root .apex-board:hover .apex-board-title > span,
+  :root .enterprise-track:hover .enterprise-track-icon,
+  :root .press-card:hover .press-card-outlet {
+    color: #fff;
+  }
+  .apex-board:hover .apex-board-description {
+    color: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card)::before {
+    transition: none;
+  }
+}
+.home-hero-card:last-child {
+  border-right: 1px solid var(--line);
+}
+.home-hero-card-eyebrow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+.home-hero-card-eyebrow svg { flex: 0 0 auto; }
+/* Trim the label's box down to its cap block so align-items:center centres the
+   icon on the CAPS rather than on the line box (whose centre sits ~0.4px lower
+   because of the font's descent). Font-independent, so it survives the typeface
+   switcher; browsers without text-box simply keep the old line-box centring. */
+.home-hero-card-eyebrow > span {
+  text-box: trim-both cap alphabetic;
+}
+.persona-mark {
+  --persona-light: color-mix(in srgb, var(--primary-cta) 38%, #fff);
+  --persona-base: var(--primary-cta);
+  --persona-deep: color-mix(in srgb, var(--primary-cta) 76%, #000);
+  position: static;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+.persona-tone-light {
+  stop-color: var(--persona-light);
+}
+.persona-tone-base {
+  stop-color: var(--persona-base);
+}
+.persona-tone-deep {
+  stop-color: var(--persona-deep);
+}
+.persona-fill-light {
+  fill: var(--persona-light);
+}
+.persona-fill-base {
+  fill: var(--persona-base);
+}
+.persona-fill-deep {
+  fill: var(--persona-deep);
+}
+.persona-tone-light,
+.persona-tone-base,
+.persona-tone-deep,
+.persona-fill-light,
+.persona-fill-base,
+.persona-fill-deep {
+  transition:
+    stop-color 0.2s ease,
+    fill 0.2s ease;
+}
+.home-hero-card:is(:hover, :focus-visible) .persona-mark {
+  --persona-light: #fff;
+  --persona-base: #e8e6ff;
+  --persona-deep: #c8c4ff;
+}
+
+.home-hero-card-title {
+  display: inline-flex;
+  font-family: var(--display-font);
+  align-items: center;
+  margin-top: 200px;
+  color: var(--ink);
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.home-hero-card-title > span {
+  position: relative;
+  top: 0;
+  margin-left: 4px;
+  color: #cfd3da;
+  font-size: 1.05em;
+  opacity: 1;
+  transform: none;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.home-hero-card:hover .home-hero-card-title > span,
+.home-hero-card:focus-visible .home-hero-card-title > span {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+.home-hero-card-description {
+  max-width: 250px;
+  min-height: 2.96em;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+}
+.home-hero-card-eyebrow,
+.home-hero-card-title,
+.home-hero-card-description {
+  transition: opacity 0.2s ease;
+}
+@media (hover: hover) {
+  .home-hero-grid:has(.home-hero-card:hover)
+    .home-hero-card:not(:hover)
+    > :is(
+      .home-hero-card-eyebrow,
+      .persona-mark,
+      .home-hero-card-title,
+      .home-hero-card-description
+    ) {
+    opacity: 0.38;
+  }
+}
+.home-hero-grid:has(.home-hero-card:focus-visible)
+  .home-hero-card:not(:focus-visible)
+  > :is(
+    .home-hero-card-eyebrow,
+    .persona-mark,
+    .home-hero-card-title,
+    .home-hero-card-description
+  ) {
+  opacity: 0.38;
+}
+.hero {
+  height: 100svh;
+  min-height: 770px;
+  max-height: 1120px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.hero-landscape:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 80px;
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+  z-index: 3;
+}
+.hero-copy {
+  text-align: center;
+  position: relative;
+  z-index: 3;
+  padding: 40px 10px 0;
+}
+.hero-copy h1 {
+  font-size: clamp(36px, 3.4vw, 58px);
+  letter-spacing: -0.045em;
+  line-height: 1.07;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.hero-copy p {
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--muted);
+  margin-top: 17px;
+  letter-spacing: -0.012em;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 25px;
+}
+.actions .button {
+  padding-inline: 20px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  min-height: 36px;
+  padding: 8px 14px;
+  font-size: 14px;
+  line-height: 1.2;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.button:hover {
+  transform: translateY(-2px);
+}
+.button-dark {
+  background: var(--primary-cta);
+  color: #fff;
+}
+.button-dark:hover {
+  background: var(--primary-cta-hover);
+}
+.button-light {
+  background: #ededea;
+}
+.button-light:hover {
+  background: #e3e3df;
+}
+.visual-tile {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+.tile-landscape {
+  position: absolute;
+  inset: 1%;
+  border-radius: 20%;
+  background: var(--landscape-color, #508d84);
+  background-image: var(--landscape-image, url("/assets/photos/coast.jpg"));
+  background-size: var(--landscape-size, 180%);
+  background-position: var(--landscape-position, 15% 50%);
+  filter: blur(7px) saturate(1.1);
+  transform: rotate(var(--landscape-rotate, -8deg)) scale(0.98);
+  mask-image:
+    linear-gradient(transparent 0%, #000 12%, #000 86%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-composite: intersect;
+  z-index: -1;
+  transition:
+    filter 0.7s,
+    transform 0.7s;
+}
+.tile-landscape:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20%;
+  background: var(--tint, transparent);
+  mix-blend-mode: color;
+}
+.tile-ui {
+  width: 76%;
+  transition: transform 0.7s;
+  transform: translateZ(0);
+}
+.visual-tile:hover .tile-ui {
+  transform: translateY(-5px);
+}
+.visual-tile:hover .tile-landscape {
+  filter: blur(4px) saturate(1.15);
+  transform: rotate(0) scale(1.035);
+}
+.tone-teal {
+  --landscape-color: #189e97;
+  --landscape-size: 230%;
+  --landscape-position: 0% 50%;
+  --tint: #11958c;
+}
+.tone-blue {
+  --landscape-color: #119dd6;
+  --landscape-size: 250%;
+  --landscape-position: 0% 5%;
+  --tint: #039cdd;
+  --landscape-rotate: 8deg;
+}
+.tone-blue .tile-landscape {
+  background-blend-mode: luminosity;
+}
+.tone-rose {
+  --landscape-color: #c65d73;
+  --landscape-image: url("/assets/photos/dunes.jpg");
+  --landscape-size: 220%;
+  --tint: #c93857;
+  --landscape-rotate: 6deg;
+}
+.tone-rose .tile-landscape {
+  background-blend-mode: luminosity;
+}
+.tone-copper {
+  --landscape-color: #a85631;
+  --landscape-image: url("/assets/photos/forest.jpg");
+  --landscape-size: 270%;
+  --landscape-position: 65% 30%;
+  --landscape-rotate: -8deg;
+}
+.tone-olive {
+  --landscape-color: #718453;
+  --landscape-position: 100% 20%;
+  --landscape-size: 220%;
+  --tint: #647856;
+  --landscape-rotate: 5deg;
+}
+.tone-green {
+  --landscape-color: #53802a;
+  --landscape-position: 100% 50%;
+  --landscape-size: 220%;
+  --tint: #6b922c;
+  --landscape-rotate: -7deg;
+}
+.tone-violet {
+  --landscape-color: #8d4c86;
+  --landscape-image: url("/assets/photos/forest.jpg");
+  --landscape-size: 220%;
+  --landscape-position: 100% 70%;
+  --tint: #af57a5;
+  --landscape-rotate: 8deg;
+}
+.tone-violet .tile-landscape {
+  background-blend-mode: luminosity;
+}
+.tone-gold {
+  --landscape-color: #a88b26;
+  --landscape-position: 100% 50%;
+  --landscape-size: 230%;
+  --tint: #cca735;
+}
+.tone-sand {
+  --landscape-color: #e1a575;
+  --landscape-image: url("/assets/photos/dunes.jpg");
+  --landscape-position: 80% 20%;
+  --landscape-size: 180%;
+  --landscape-rotate: -5deg;
+}
+.tone-stone {
+  --landscape-color: #86857a;
+  --landscape-image: url("/assets/photos/dunes.jpg");
+  --landscape-size: 160%;
+  --landscape-position: 45% 45%;
+  --tint: #848881;
+}
+.tone-aqua {
+  --landscape-color: #80cbd1;
+  --landscape-image: url("/assets/photos/forest.jpg");
+  --landscape-size: 200%;
+  --landscape-position: 25% 30%;
+  --tint: #38c6cd;
+  --landscape-rotate: 8deg;
+}
+.tone-aqua .tile-landscape {
+  background-blend-mode: luminosity;
+}
+.glass-panel {
+  border: 1px solid rgb(255 255 255 / 0.27);
+  border-radius: 17px;
+  padding: 13px 14px;
+  color: white;
+  background: rgb(236 239 224 / 0.21);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.025);
+  font-size: 10px;
+  line-height: 1.3;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.1);
+}
+.mini-label {
+  font-size: 8px;
+  opacity: 0.88;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mini-title {
+  font-size: 17px;
+  line-height: 1.13;
+  letter-spacing: -0.35px;
+  margin: 16px 0;
+}
+.mini-foot {
+  border-top: 1px solid rgb(255 255 255 / 0.17);
+  padding-top: 9px;
+  margin-top: 12px;
+  font-size: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  opacity: 0.83;
+}
+.avatar {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 27%;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  flex-shrink: 0;
+}
+.avatar-large {
+  width: 42px;
+  height: 42px;
+}
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+.person-row strong {
+  display: block;
+  font-weight: 400;
+  font-size: 10px;
+}
+.person-row small {
+  font-size: 8px;
+  opacity: 0.8;
+}
+.verified {
+  margin-left: auto;
+  font-size: 10px;
+}
+.opportunity-mini {
+  background: var(--paper);
+  border: 6px solid rgb(255 255 255 / 0.44);
+  background-clip: padding-box;
+  border-radius: 27px 27px 0 0;
+  padding: 16px 13px 10px;
+  color: #1a1a1a;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
+  font-size: 8px;
+  overflow: hidden;
+  transform: translateY(12%);
+}
+.mini-brand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.mini-brand .logo-mark {
+  width: 14px;
+  height: 13px;
+}
+.mini-brand > span {
+  margin-left: auto;
+  font-size: 9px;
+}
+.mini-greeting {
+  font-size: 23px;
+  line-height: 1.05;
+  letter-spacing: -0.7px;
+  margin: 20px 0 16px;
+}
+.opportunity-card {
+  padding: 13px 11px;
+  background: #e7eef0;
+  border-radius: 7px;
+}
+.opportunity-card > .mini-label {
+  font-size: 6px;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+}
+.opportunity-card > strong {
+  font-size: 19px;
+  line-height: 1.06;
+  display: block;
+  font-weight: 400;
+  margin-top: 9px;
+}
+.mini-tags {
+  display: flex;
+  gap: 5px;
+  margin-top: 14px;
+}
+.mini-tags > span {
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.18);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 7px;
+}
+.opportunity-card .mini-tags > span {
+  background: rgb(255 255 255 / 0.6);
+  font-size: 7px;
+}
+.mini-job {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  font-size: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e3e3df;
+}
+.review-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 9px;
+}
+.status-dot {
+  display: inline-block;
+  background: #b8ecc6;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.mini-chart {
+  height: 52px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  margin-top: 18px;
+}
+.mini-chart i {
+  display: block;
+  flex: 1;
+  background: rgb(255 255 255 / 0.52);
+  border-radius: 2px 2px 0 0;
+}
+.mini-chart i:last-child {
+  background: #fff;
+}
+.code-lines {
+  font-family: var(--body-font);
+  font-size: 8px;
+  line-height: 1.9;
+  display: flex;
+  flex-direction: column;
+  white-space: pre;
+  margin-top: 19px;
+}
+.code-lines b {
+  font-weight: 400;
+  color: #e4dfa9;
+}
+.code-lines em {
+  font-style: normal;
+  color: #cde9df;
+}
+.mini-number {
+  font-size: 39px;
+  letter-spacing: -2px;
+  margin-top: 15px;
+  line-height: 1.1;
+}
+.mini-number span {
+  font-size: 29px;
+}
+.earnings-mini p {
+  font-size: 10px;
+  opacity: 0.9;
+}
+.profile-mini .avatar {
+  margin-bottom: 10px;
+}
+.profile-mini strong {
+  font-size: 16px;
+  font-weight: 400;
+  display: block;
+}
+.profile-mini small {
+  font-size: 9px;
+  display: block;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+.match-symbol {
+  font-size: 28px;
+  font-weight: 400;
+}
+.match-mini .mini-title {
+  font-size: 16px;
+  margin: 13px 0;
+}
+.formula {
+  font-family: var(--body-font);
+  font-style: italic;
+  font-size: 31px;
+  padding: 25px 0 13px;
+  letter-spacing: 2px;
+}
+.mini-globe {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  margin: 19px auto;
+  transform: rotate(-18deg);
+  overflow: hidden;
+}
+.mini-globe:before,
+.mini-globe:after {
+  content: "";
+  position: absolute;
+  inset: 0 23%;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+}
+.mini-globe:after {
+  inset: 23% 0;
+}
+.mini-globe i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid rgb(255 255 255 / 0.5);
+}
+.mini-globe i:nth-child(2) {
+  top: 25%;
+}
+.mini-globe i:nth-child(3) {
+  top: 75%;
+}
+.hero .visual-tile {
+  position: absolute;
+  animation: drift 20s ease-in-out infinite alternate;
+}
+.hero .tile-1 {
+  width: 185px;
+  height: 205px;
+  left: -2%;
+  top: -3%;
+  opacity: 0.75;
+}
+.hero .tile-2 {
+  width: 220px;
+  height: 235px;
+  left: 18%;
+  top: 10%;
+  animation-delay: -6s;
+}
+.hero .tile-3 {
+  width: 235px;
+  height: 275px;
+  left: 41%;
+  top: 2%;
+  mask-image: linear-gradient(#000 76%, transparent 99%);
+  animation-delay: -11s;
+}
+.hero .tile-4 {
+  width: 225px;
+  height: 242px;
+  left: 61%;
+  top: 6%;
+  animation-delay: -8s;
+}
+.hero .tile-5 {
+  width: 190px;
+  height: 205px;
+  right: 4%;
+  top: 10%;
+  animation-delay: -4s;
+}
+.hero .tile-6 {
+  width: 235px;
+  height: 258px;
+  left: 12%;
+  top: 43%;
+  animation-delay: -13s;
+}
+.hero .tile-7 {
+  width: 245px;
+  height: 265px;
+  right: 13%;
+  top: 39%;
+  animation-delay: -2s;
+}
+.hero .tile-8 {
+  width: 210px;
+  height: 220px;
+  right: -5%;
+  top: 44%;
+  animation-delay: -16s;
+}
+.hero .tile-9 {
+  width: 192px;
+  height: 205px;
+  left: -1%;
+  top: 61%;
+  animation-delay: -9s;
+}
+.hero .tile-10 {
+  width: 225px;
+  height: 240px;
+  left: 18%;
+  top: 78%;
+  animation-delay: -7s;
+}
+.hero .tile-11 {
+  width: 205px;
+  height: 224px;
+  left: 37%;
+  top: 83%;
+  animation-delay: -15s;
+}
+.hero .tile-12 {
+  width: 216px;
+  height: 230px;
+  left: 59%;
+  top: 77%;
+  animation-delay: -3s;
+}
+.hero .tile-13 {
+  width: 190px;
+  height: 215px;
+  right: 12%;
+  top: 76%;
+  animation-delay: -12s;
+}
+.hero .tile-14 {
+  width: 190px;
+  height: 200px;
+  right: -4%;
+  top: 90%;
+  animation-delay: -18s;
+}
+/* Open layouts, quiet type, and numbered rules continue below the hero. */
+.eyebrow {
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--muted);
+}
+/* Labels stay in their authored sentence case. Hierarchy comes from size and
+   muted colour, not forced caps or overline tracking. */
+.experts-lede > .eyebrow,
+.stat > .eyebrow,
+.resource-title > .eyebrow,
+.latest-roles-head h3,
+.home-hero-card-eyebrow {
+  text-transform: none;
+  letter-spacing: normal;
+}
+h3.eyebrow {
+  font-weight: 400;
+}
+.investor-strip {
+  padding: 88px 0 0;
+  text-align: center;
+}
+.investor-strip > .eyebrow {
+  margin-bottom: 28px;
+}
+.investor-logos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 44px;
+}
+.investor-logos img {
+  width: auto;
+  max-width: 18%;
+  height: 26px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.47;
+  mix-blend-mode: multiply;
+}
+.investor-logos .investor-benchmark {
+  height: 24px;
+}
+.investor-logos .investor-general-catalyst {
+  height: 21px;
+}
+.investor-logos .investor-felicis {
+  height: 29px;
+}
+.investor-logos .investor-robinhood {
+  height: 19px;
+}
+.investor-logos .investor-menlo {
+  height: 34px;
+}
+.intro-statement {
+  width: 52%;
+  margin: 220px 0 220px 25%;
+  scroll-margin-top: 160px;
+}
+.intro-statement > p {
+  font-size: 25px;
+  letter-spacing: -0.035em;
+  line-height: 1.28;
+  color: var(--muted);
+}
+.intro-statement > p > span {
+  color: var(--ink);
+}
+.quiet-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.quiet-link > span {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+.quiet-link:hover > span {
+  transform: translate(3px, -3px);
+}
+.intro-statement .quiet-link {
+  margin-top: 25px;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-right: 1px solid var(--line);
+}
+.stat {
+  min-height: 470px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+  padding: 0 9px;
+}
+.stat-content {
+  margin-top: auto;
+  margin-bottom: 32px;
+}
+.stat-value {
+  font-size: 45px;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-description {
+  font-size: 14px;
+  margin-top: 5px;
+  letter-spacing: -0.015em;
+}
+.index-number {
+  font-family: var(--body-font);
+  font-size: 9px;
+  line-height: 1;
+  color: #92928c;
+  padding-bottom: 2px;
+}
+.data-note {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 20px;
+}
+.data-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.section-heading {
+  font-size: 39px;
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+.services {
+  padding-top: 144px;
+}
+.services > .section-heading {
+  margin-bottom: 104px;
+}
+.numbered-rule {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--body-font);
+  font-size: 9px;
+  line-height: 1;
+  color: #92928c;
+}
+.numbered-rule:after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.service-content {
+  min-height: 360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 80px;
+  padding: 48px 0;
+}
+.service-copy h3 {
+  font-size: 15px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+.service-copy p {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--muted);
+  max-width: 360px;
+}
+.service-links {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 3px;
+}
+.service-links > a {
+  display: block;
+  position: relative;
+  font-size: 22px;
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+  transition: color 0.2s;
+}
+.service-links > a > span {
+  position: absolute;
+  right: -23px;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+}
+.service-links > a:hover {
+  color: #85857f;
+}
+.service-links > a:hover > span,
+.service-links > a:focus-visible > span {
+  opacity: 1;
+  transform: translateX(0);
+}
+.expert-stories {
+  border-top: 1px solid var(--line);
+  margin-top: 112px;
+  padding-top: 96px;
+}
+.section-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.carousel-controls {
+  display: flex;
+  gap: 16px;
+}
+.carousel-controls button {
+  background: none;
+  border: 0;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 400;
+  padding: 0 3px;
+  color: #8e8e88;
+  transition: color 0.2s;
+}
+.carousel-controls button:hover {
+  color: var(--ink);
+}
+.stories-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 96px;
+  border-right: 1px solid var(--line);
+}
+.story-card {
+  position: relative;
+  isolation: isolate;
+  height: 440px;
+  border-left: 1px solid var(--line);
+  padding: 0 12px;
+  overflow: hidden;
+  animation: story-enter 0.6s ease;
+}
+.story-card:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 7px;
+  top: 0;
+  bottom: 0;
+  width: 12%;
+  background: var(--story-color);
+  filter: blur(27px);
+  opacity: 0.38;
+  transform: translateX(20%);
+}
+.story-person h3 {
+  font-size: 21px;
+  color: #777771;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.story-person p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.story-portrait {
+  position: absolute;
+  right: 10px;
+  top: 83px;
+  width: 43%;
+  height: 275px;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.45);
+  opacity: 0.8;
+  z-index: -1;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 60%),
+    linear-gradient(transparent, #000 15%, #000 78%, transparent);
+  mask-composite: intersect;
+}
+.story-copy {
+  position: absolute;
+  top: 47%;
+  transform: translateY(-20%);
+  max-width: 65%;
+}
+.story-copy h4 {
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.09;
+  margin: 0 0 12px;
+}
+.story-copy > p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #74746f;
+  max-width: 280px;
+}
+.story-copy .quiet-link {
+  margin-top: 18px;
+}
+.story-card > .index-number {
+  position: absolute;
+  bottom: 0;
+}
+.stories-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+.stories-bottom .quiet-link {
+  color: #73736e;
+}
+.experts-overview {
+  margin-top: 0;
+  padding-top: 168px;
+  padding-bottom: 144px;
+  border-top: 1px solid var(--line);
+}
+/* Two stacked rows, each with its own left/right split, rather than two
+   full-height columns — so the halves reflow independently on narrow screens. */
+:is(.experts-intro-row, .experts-showcase-row) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(320px, 1fr);
+  gap: 0 72px;
+  align-items: stretch;
+}
+.experts-showcase-row {
+  margin-top: 78px;
+}
+.experts-lede > .eyebrow {
+  margin-bottom: 20px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.experts-lede > h2 {
+  /* px, not ch: the ch unit varies 338-385px across the typeface cycler,
+     which tipped most faces to three lines. 460px holds two in all eight. */
+  max-width: 460px;
+  color: var(--ink);
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.experts-overview-intro {
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.experts-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #171310;
+}
+.experts-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.experts-video-controls {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+.experts-video-controls button {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  background: rgb(15 14 13 / 0.5);
+  color: #fff;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.experts-video-controls button:hover,
+.experts-video-controls button:focus-visible {
+  border-color: rgb(255 255 255 / 0.34);
+  background: rgb(15 14 13 / 0.72);
+}
+.experts-video-controls svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.75;
+}
+@media (min-width: 901px) {
+  /* Let the video absorb whatever height the roles column adds, so both
+     columns end on the same line instead of the video stopping short. */
+  .experts-lede {
+    display: flex;
+    flex-direction: column;
+  }
+  .experts-video {
+    flex: 1 0 auto;
+  }
+}
+.expert-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.expert-proof-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.expert-proof-label {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+.expert-proof-value {
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.latest-roles {
+  display: flex;
+  flex-direction: column;
+}
+.latest-roles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.latest-roles-head h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+/* Inactive pages read as dots; the current one stretches into a line. */
+.carousel-dots button {
+  position: relative;
+  width: 4px;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cfcfc9;
+  transition:
+    width 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    background 0.2s ease;
+}
+/* Keep a comfortable hit area around the hairline itself. */
+.carousel-dots button::after {
+  content: "";
+  position: absolute;
+  inset: -9px -4px;
+}
+.carousel-dots button:hover {
+  background: #a5a59e;
+}
+/* The current page widens into a track that stays grey; the brand-blue fill inside
+   it runs the length of ROLE_PAGE_MS, so the dash doubles as the page timer.
+   Width, not scaleX - scaling would distort the pill's end caps. */
+.carousel-dots button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-radius: inherit;
+  background: var(--primary-cta);
+}
+.carousel-dots button.is-current {
+  width: 16px;
+}
+.carousel-dots button.is-current::before {
+  animation: dot-fill var(--role-page-ms, 6000ms) linear forwards;
+}
+/* Hovering the list clears the advance timer, so hold the fill where it is. */
+.carousel-dots.is-paused button.is-current::before {
+  animation-play-state: paused;
+}
+@keyframes dot-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel-dots button {
+    transition: background 0.2s ease;
+  }
+  /* No auto-advance in this mode, so there is no elapsing time to show. */
+  .carousel-dots button.is-current {
+    background: var(--primary-cta);
+  }
+  .carousel-dots button.is-current::before {
+    animation: none;
+  }
+}
+.latest-role-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: role-page-enter 0.28s ease both;
+}
+.latest-role-list > li {
+  display: flex;
+  flex: 1;
+}
+@keyframes role-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+.latest-role-list > li + li .latest-role {
+  border-top: 1px solid var(--line);
+}
+.latest-role {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: baseline;
+  gap: 4px 20px;
+  min-height: 58px;
+  padding: 11px 0 12px;
+}
+.latest-role-title {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.latest-role-activity {
+  grid-column: 1;
+  grid-row: 2;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+}
+.latest-role-rate {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.latest-roles-more {
+  padding-top: 22px;
+  transition: color 0.2s ease;
+}
+.latest-roles-more:hover,
+.latest-roles-more:focus-visible {
+  color: var(--primary-cta);
+}
+.apex-overview {
+  padding-top: 168px;
+  padding-bottom: 144px;
+  border-top: 1px solid var(--line);
+}
+.apex-lede-support > .experts-overview-intro {
+  margin-top: 0;
+  max-width: 430px;
+}
+/* Research and Enterprise both resolve into three equal content columns below
+   their introductions. Reuse that grid here so the supporting copy occupies
+   exactly the third column instead of the wider generic intro split. */
+:is(.apex-overview, .enterprise-overview) .experts-intro-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+:is(.apex-overview, .enterprise-overview) .experts-intro-row > .experts-lede {
+  grid-column: 1 / span 2;
+}
+/* The supporting copy starts level with the heading, not with the eyebrow
+   above it: the offset is the eyebrow's own box (12px at 1.25) plus its 20px
+   margin, so both columns' first lines sit on the same baseline. Done as an
+   offset rather than align-self: end, which only lines the two up while the
+   paragraph happens to be the right number of lines. */
+:is(.apex-overview, .enterprise-overview) .apex-lede-support {
+  grid-column: 3;
+  min-width: 0;
+  padding-left: 32px;
+  padding-top: calc(12px * 1.25 + 20px);
+}
+/* Equal column gutters keep the benchmark bars comparable across boards. */
+.apex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 112px;
+  margin-inline: 0;
+}
+.apex-board {
+  display: block;
+  padding: 0 24px;
+}
+.apex-board + .apex-board {
+  border-left: 1px solid var(--line);
+}
+.apex-board-title {
+  display: inline-flex;
+  font-family: var(--display-font);
+  align-items: center;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.apex-board-title > span {
+  margin-left: 4px;
+  color: #cfd3da;
+  font-size: 0.8em;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.apex-board-title:hover > span,
+.apex-board-title:focus-visible > span {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+.apex-board-description {
+  margin: 12px 0 0;
+  max-width: 340px;
+  min-height: 2.96em;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+}
+.apex-rank-list {
+  margin: 120px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.apex-rank {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 11px 16px;
+  padding: 16px 0 0;
+}
+.apex-rank + .apex-rank {
+  padding-top: 20px;
+}
+.apex-rank-model {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.apex-rank-model > svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+.apex-rank-model > em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: -0.005em;
+}
+.apex-rank-score {
+  justify-self: end;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.apex-bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: #e8e8e5;
+}
+.apex-bar > i {
+  display: block;
+  width: calc(var(--score) * 1%);
+  height: 100%;
+  border-radius: inherit;
+  /* The reveal grows the bar with scaleX, so it has to open from the left
+     edge rather than from the middle. */
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--bar-from), var(--bar-to));
+}
+/* One hue per lab: the only place on the page where colour carries meaning
+   rather than emphasis, so it is kept to the bar and never the type. */
+.lab-anthropic {
+  --bar-from: #f0a06a;
+  --bar-to: #e2652b;
+}
+.lab-meta {
+  --bar-from: #8ccdf2;
+  --bar-to: #2b8fe2;
+}
+.lab-openai {
+  --bar-from: #f7dc6a;
+  --bar-to: #e8bb1f;
+}
+.enterprise-overview {
+  padding-top: 168px;
+  padding-bottom: 144px;
+  border-top: 1px solid var(--line);
+}
+/* Match the benchmark column gutters and separator treatment. */
+.enterprise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 112px;
+  margin-inline: 0;
+}
+.enterprise-track {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 24px;
+}
+.enterprise-track + .enterprise-track {
+  border-left: 1px solid var(--line);
+}
+.enterprise-track-icon {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 80px;
+  color: var(--ink);
+  stroke-width: 1.35;
+  transition: color 0.2s ease;
+}
+.enterprise-track:hover .enterprise-track-icon,
+.enterprise-track:focus-within .enterprise-track-icon {
+  color: var(--ink);
+}
+.enterprise-points {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Points are divided by rules rather than marked with bullets - the same
+   idiom as the roles list, and it keeps wrapped lines flush left. */
+.enterprise-points > li {
+  padding: 20px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+}
+.enterprise-points > li + li {
+  border-top: 1px solid var(--line);
+}
+.enterprise-points > li:first-child {
+  padding-top: 0;
+}
+.enterprise-points > li:last-child {
+  padding-bottom: 0;
+}
+.enterprise-cta {
+  margin-top: auto;
+  padding-top: 56px;
+}
+@media (max-width: 900px) {
+  .enterprise-overview {
+    padding-top: 96px;
+    padding-bottom: 96px;
+  }
+  .enterprise-grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: 0;
+    margin-top: 56px;
+    padding-top: 0;
+    border: 0;
+  }
+  .enterprise-track {
+    padding: 32px 0;
+    border-top: 1px solid var(--line);
+  }
+  .enterprise-track + .enterprise-track {
+    border-left: 0;
+  }
+  .enterprise-cta {
+    padding-top: 24px;
+  }
+}
+@media (max-width: 680px) {
+  .enterprise-overview {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  .enterprise-grid {
+    margin-top: 44px;
+  }
+  .enterprise-track {
+    padding: 28px 0;
+  }
+}
+.blog-overview {
+  padding-top: 168px;
+  padding-bottom: 144px;
+  border-top: 1px solid var(--line);
+}
+.blog-heading-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.blog-heading-row > .experts-lede {
+  grid-column: 1 / span 3;
+  max-width: 600px;
+}
+.blog-heading-support {
+  grid-column: 4;
+  padding-inline: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.blog-view-all {
+  margin-top: 20px;
+  color: var(--ink);
+}
+.blog-feature {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 420px;
+  margin-top: 78px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.blog-feature-art {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 76% 24%, color-mix(in srgb, var(--primary-cta) 22%, #fff), transparent 36%),
+    radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--primary-cta) 75%, #000), transparent 48%),
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--primary-cta) 70%, #000) 0%,
+      var(--primary-cta) 52%,
+      color-mix(in srgb, var(--primary-cta) 18%, #fff) 100%
+    );
+}
+.blog-feature-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 100% 48px;
+  opacity: 0.28;
+}
+.blog-feature-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 42px 0 38px 48px;
+  border-left: 1px solid var(--line);
+}
+.blog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.blog-feature-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 510px;
+  margin-top: 54px;
+  color: var(--ink);
+  font-size: clamp(34px, 3.5vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.blog-feature-title svg,
+.blog-card-title svg {
+  flex: 0 0 auto;
+  width: 0.72em;
+  height: 0.72em;
+  margin-top: 0.12em;
+  color: #cfd3da;
+  stroke-width: 1.5;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.blog-feature-description {
+  max-width: 470px;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.blog-feature-copy > .blog-meta {
+  margin-top: auto;
+  order: 3;
+}
+.blog-feature:hover :is(.blog-feature-title, .blog-card-title) svg,
+.blog-feature:focus-visible :is(.blog-feature-title, .blog-card-title) svg,
+.blog-card:hover .blog-card-title svg,
+.blog-card:focus-within .blog-card-title svg {
+  color: var(--ink);
+  transform: translate(3px, -3px);
+}
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 72px;
+}
+.blog-card {
+  min-width: 0;
+  padding: 0 20px;
+}
+.blog-card:first-child {
+  padding-left: 0;
+}
+.blog-card:last-child {
+  padding-right: 0;
+}
+.blog-card + .blog-card {
+  border-left: 1px solid var(--line);
+}
+/* No min-height: the row is sized by its tallest card's content, so the
+   dividing rules stop exactly where the content does instead of hanging past
+   it. */
+.blog-card > .card-body {
+  display: flex;
+  flex-direction: column;
+}
+.blog-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: var(--display-font);
+  max-width: 340px;
+  margin-top: 44px;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+}
+.blog-card .index-number {
+  margin-top: auto;
+}
+@media (max-width: 900px) {
+  .blog-overview {
+    padding-top: 96px;
+    padding-bottom: 96px;
+  }
+  .blog-heading-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .blog-heading-row > .experts-lede {
+    grid-column: 1;
+  }
+  .blog-heading-support {
+    grid-column: 2;
+    padding-inline: 0;
+  }
+  .blog-feature {
+    min-height: 360px;
+    margin-top: 56px;
+  }
+  .blog-feature-copy {
+    padding: 32px 0 30px 32px;
+  }
+  .blog-feature-title {
+    margin-top: 38px;
+    font-size: 34px;
+  }
+  .blog-grid {
+    margin-top: 56px;
+  }
+  .blog-card {
+    padding-inline: 24px;
+  }
+  .blog-card:first-child {
+    padding-left: 0;
+  }
+  .blog-card:last-child {
+    padding-right: 0;
+  }
+  .blog-card-title {
+    font-size: 19px;
+  }
+}
+@media (max-width: 680px) {
+  .blog-overview {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  .blog-heading-row {
+    display: block;
+  }
+  .blog-heading-support {
+    margin-top: 36px;
+  }
+  .blog-view-all {
+    margin-top: 20px;
+  }
+  .blog-feature {
+    display: block;
+    min-height: 0;
+    margin-top: 44px;
+  }
+  .blog-feature-art {
+    display: block;
+    aspect-ratio: 4 / 3;
+  }
+  .blog-feature-copy {
+    min-height: 330px;
+    padding: 28px 0;
+    border-left: 0;
+  }
+  .blog-feature-title {
+    margin-top: 34px;
+    font-size: 32px;
+  }
+  .blog-feature-description {
+    font-size: 13px;
+  }
+  .blog-grid {
+    grid-template-columns: 1fr;
+    margin-top: 44px;
+  }
+  .blog-card,
+  .blog-card:first-child,
+  .blog-card:last-child {
+    padding: 32px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .blog-card-title {
+    margin-top: 36px;
+    font-size: 21px;
+  }
+}
+/* Blog index uses the same tall, four-column navigation rhythm as the hero. */
+.blog-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 78px;
+}
+.blog-card,
+.blog-card:first-child,
+.blog-card:last-child {
+  padding: 0 20px;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+}
+.blog-card:last-child {
+  border-right: 1px solid var(--line);
+}
+.blog-card-content {
+  display: flex;
+  flex-direction: column;
+  margin-top: 36px;
+  padding-bottom: 4px;
+}
+.blog-card-artwork {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  margin-top: 0;
+  /* Keep the card surface exact behind the full-bleed supplied artwork. */
+  background-color: var(--paper);
+}
+.blog-card-artwork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+  mix-blend-mode: normal;
+}
+.blog-card-date {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.blog-card-title {
+  margin-top: 14px;
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.2;
+}
+.blog-card-title > svg {
+  width: 0.9em;
+  height: 0.9em;
+  margin-top: 0.12em;
+}
+.blog-card-description {
+  max-width: 280px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+}
+.blog-card:hover .blog-card-title > svg,
+.blog-card:focus-within .blog-card-title > svg {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+@media (max-width: 900px) {
+  .blog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 56px;
+  }
+  .blog-card,
+  .blog-card:first-child,
+  .blog-card:last-child {
+    min-height: 0;
+    padding: 20px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    border-right: 0;
+  }
+  .blog-card:nth-child(2n) {
+    border-right: 1px solid var(--line);
+  }
+  .blog-card:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .blog-card-content {
+    margin-top: 36px;
+  }
+}
+@media (max-width: 680px) {
+  .blog-grid {
+    grid-template-columns: 1fr;
+    margin-top: 44px;
+  }
+  .blog-card,
+  .blog-card:first-child,
+  .blog-card:last-child,
+  .blog-card:nth-child(2n) {
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+    border-left: 0;
+  }
+  .blog-card-content {
+    margin-top: 36px;
+  }
+  .blog-card-title {
+    margin-top: 14px;
+    font-size: 21px;
+  }
+}
+.press-overview {
+  padding-top: 168px;
+  padding-bottom: 144px;
+  border-top: 1px solid var(--line);
+}
+.press-heading-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.press-heading-row > .experts-lede {
+  grid-column: 1 / span 3;
+}
+.press-heading-support {
+  grid-column: 4;
+  padding-inline: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.press-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 78px;
+}
+.press-card {
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+.press-card:last-child {
+  border-right: 1px solid var(--line);
+}
+.press-card > .card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px 4px;
+}
+.press-mark {
+  display: flex;
+  translate: 0 16px;
+  margin-top: 32px;
+  min-height: 210px;
+  align-items: center;
+  color: var(--ink);
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1;
+  transition: opacity 0.2s ease;
+}
+.press-mark-cnbc,
+.press-mark-bloomberg {
+  font-family: var(--font-sf-pro);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+}
+.press-mark-forbes {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -0.07em;
+}
+.press-mark-time {
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 400;
+  letter-spacing: 0.035em;
+}
+.press-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 0;
+}
+.press-card-title {
+  display: flex;
+  font-family: var(--display-font);
+  align-items: flex-start;
+  width: fit-content;
+  gap: 4px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+}
+.press-card-title > svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin-top: 0.2em;
+  stroke-width: 1.75;
+  color: var(--muted);
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.press-card-outlet {
+  padding-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.press-card:hover .press-card-title > svg,
+.press-card:focus-within .press-card-title > svg {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+/* All multi-column card sections share the hero's interaction language:
+   preserve the active card and structural rules, and softly recede siblings. */
+:is(
+    .apex-board > *,
+    .enterprise-track > *,
+    .blog-card > .card-body,
+    .press-card > .card-body
+  ) {
+  transition: opacity 0.2s ease;
+}
+@media (hover: hover) {
+  .apex-grid:has(.apex-board:hover) .apex-board:not(:hover) > *,
+  .enterprise-grid:has(.enterprise-track:hover)
+    .enterprise-track:not(:hover)
+    > *,
+  .blog-grid:has(.blog-card:hover) .blog-card:not(:hover) > .card-body,
+  .press-grid:has(.press-card:hover) .press-card:not(:hover) > .card-body {
+    opacity: 0.38;
+  }
+}
+.apex-grid:has(.apex-board:focus-within)
+  .apex-board:not(:focus-within)
+  > *,
+.enterprise-grid:has(.enterprise-track:focus-within)
+  .enterprise-track:not(:focus-within)
+  > *,
+.blog-grid:has(.blog-card:focus-within) .blog-card:not(:focus-within) > .card-body,
+.press-grid:has(.press-card:focus-within) .press-card:not(:focus-within) > .card-body {
+  opacity: 0.38;
+}
+@media (max-width: 900px) {
+  .press-overview {
+    padding-top: 96px;
+    padding-bottom: 96px;
+  }
+  .press-heading-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .press-heading-row > .experts-lede,
+  .press-heading-support {
+    grid-column: auto;
+    padding-inline: 0;
+  }
+  .press-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 56px;
+  }
+  .press-card:nth-child(2n) {
+    border-right: 1px solid var(--line);
+  }
+  .press-card:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 680px) {
+  .press-overview {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  .press-heading-row {
+    display: block;
+  }
+  .press-heading-support {
+    margin-top: 36px;
+  }
+  .press-grid {
+    grid-template-columns: 1fr;
+    margin-top: 44px;
+  }
+  .press-card,
+  .press-card:nth-child(2n) {
+    border-top: 1px solid var(--line);
+    border-right: 0;
+    border-left: 0;
+  }
+  .press-card > .card-body {
+    padding: 26px 0 24px;
+  }
+  .press-mark {
+    min-height: 90px;
+    font-size: 36px;
+  }
+  .press-card-title {
+    max-width: 440px;
+    font-size: 19px;
+  }
+}
+.get-started {
+  padding-top: 104px;
+  border-top: 1px solid var(--line);
+  margin-top: 152px;
+  margin-bottom: 152px;
+}
+.get-started .actions {
+  margin: 0;
+}
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-right: 1px solid var(--line);
+  margin-top: 104px;
+}
+.resource {
+  position: relative;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+  height: 250px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 9px;
+  overflow: hidden;
+}
+.resource-title h3 {
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.resource-title h3 span {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 1.35em;
+  line-height: 0.8;
+  vertical-align: -0.04em;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.resource:hover .resource-title h3 span,
+.resource:focus-visible .resource-title h3 span {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+.resource .code-lines em {
+  color: #7a926a;
+}
+.site-footer {
+  background: var(--paper);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  padding: 72px 0 0;
+}
+/* Same overline-then-heading pairing the page sections use, so the footer
+   opens the way every section above it does. */
+.footer-eyebrow {
+  margin: 0 0 20px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+/* Plain inline-block, not a flex container: the arrow icon it used to centre
+   is gone, and flex would swallow the line break in the label. */
+.footer-invitation {
+  display: inline-block;
+  font-size: 38px;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+/* No min-height, for the same reason as the blog and press grids: the row is
+   sized by its tallest column, so the dividing rules stop where the links do
+   instead of running on past them. */
+.footer-columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: 115px;
+}
+.footer-column {
+  padding: 0 20px;
+  border-left: 1px solid var(--line);
+}
+.footer-column:last-child {
+  border-right: 1px solid var(--line);
+}
+.footer-column h2 {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.footer-column ul {
+  list-style: none;
+  margin: 96px 0 0;
+  padding: 0;
+}
+.footer-column li {
+  font-size: 14px;
+  color: #55554f;
+  line-height: 1.7;
+}
+.footer-column a {
+  transition: color 0.2s;
+}
+.footer-column a:hover {
+  color: var(--ink);
+}
+/* The frame is shorter than the mark it holds, so the letterform runs off the
+   bottom of the page - white on paper, so it reads as a tonal shift rather
+   than a second logo competing with the one in the bar above. */
+.footer-wordmark {
+  cursor: pointer;
+  /* The clip box is pushed 6px past the content on three sides and pulled back
+     by an equal negative margin. That keeps the mark itself exactly grid-width
+     - its edges land on the same lines as the columns above - while the outer
+     half of its centred stroke still has somewhere to render. The bottom gets
+     no padding: that edge is the one that is meant to crop. */
+  box-sizing: content-box;
+  margin: 82px -6px 0;
+  padding: 6px 6px 0;
+  /* Frame height is a fixed share of the mark's own height rather than a
+     viewport clamp, so the crop stays put at every width: the mark is full
+     width at 32.586:23.396, so its height is 0.718 of the box width, and 85%
+     of that is 0.610 - showing the legs while the baseline runs off the page.
+     content-box above keeps this ratio measured against the mark, not the
+     padding, so the crop does not drift as the page narrows. */
+  aspect-ratio: 1 / 0.610;
+  overflow: hidden;
+}
+.footer-wordmark-mark {
+  --brand-gradient-light: color-mix(in srgb, var(--primary-cta) 38%, #fff);
+  --brand-gradient-base: var(--primary-cta);
+  --brand-gradient-deep: color-mix(in srgb, var(--primary-cta) 76%, #000);
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--primary-cta);
+  stroke: var(--primary-cta-edge);
+  /* The stroke sits just outside the fill, so it would be clipped by the svg's
+     own viewport without this - the frame above still crops the baseline. */
+  overflow: visible;
+  transition:
+    fill 0.35s ease,
+    stroke 0.35s ease;
+}
+.brand-gradient-light {
+  stop-color: var(--brand-gradient-light);
+}
+.brand-gradient-base {
+  stop-color: var(--brand-gradient-base);
+}
+.brand-gradient-deep {
+  stop-color: var(--brand-gradient-deep);
+}
+:root .footer-wordmark:not(.is-physics):not(.is-collage):not(.is-blueprint):not(.is-mosaic) #footer-mark-shape {
+  fill: url("#footer-brand-gradient");
+}
+.footer-wordmark:focus-visible {
+  outline: 2px solid var(--primary-cta);
+  outline-offset: 4px;
+}
+:root .footer-wordmark.is-physics .footer-wordmark-mark {
+  fill: color-mix(in srgb, var(--paper) 95%, var(--ink));
+  stroke: var(--line);
+}
+.profession-physics {
+  pointer-events: none;
+}
+.footer-wordmark.is-collage {
+  /* Derive the light collage from the page's cool gray, including its rules. */
+  --collage-ground: color-mix(in srgb, var(--paper) 95%, #000);
+  --collage-surface: var(--paper);
+  --collage-edge: color-mix(in srgb, var(--paper) 86%, #000);
+  --collage-ink: color-mix(in srgb, var(--paper) 20%, #000);
+  --collage-muted: color-mix(in srgb, var(--paper) 53%, #000);
+  --collage-outline: color-mix(in srgb, var(--paper) 90%, #000);
+}
+.editorial-collage {
+  pointer-events: none;
+  animation: collage-arrive 350ms ease-out both;
+  font-family: var(--site-font);
+}
+.footer-wordmark.is-blueprint {
+  --blueprint-ink: var(--primary-cta);
+}
+:root .footer-wordmark.is-blueprint #footer-mark-shape {
+  fill: color-mix(in srgb, var(--blueprint-ink) 3%, var(--paper));
+  stroke: var(--blueprint-ink);
+}
+:root:not([data-theme="dark"]) .footer-wordmark.is-blueprint #footer-mark-shape {
+  fill: #fff;
+}
+.footer-wordmark.is-blueprint #footer-mark-shape path {
+  stroke-width: 1;
+}
+.logo-blueprint {
+  pointer-events: none;
+  animation: collage-arrive 350ms ease-out both;
+  font-family: var(--site-font);
+}
+.logo-blueprint path {
+  vector-effect: none;
+}
+.logo-blueprint text {
+  fill: var(--blueprint-ink);
+  stroke: none;
+}
+.blueprint-construction {
+  stroke-dasharray: 3 5;
+  opacity: 0.3;
+}
+.blueprint-dimension text,
+.blueprint-note,
+.blueprint-index {
+  font-family: ui-monospace, monospace;
+  font-size: 7px;
+  letter-spacing: 0.2px;
+}
+.blueprint-title {
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+}
+.blueprint-note {
+  opacity: 0.75;
+}
+.blueprint-leader,
+.blueprint-registration {
+  opacity: 0.55;
+}
+:root[data-theme="dark"] .footer-wordmark.is-collage {
+  --collage-ground: #202020;
+  --collage-surface: #282828;
+  --collage-edge: #414141;
+  --collage-ink: #dedede;
+  --collage-muted: #979797;
+  --collage-outline: #303030;
+}
+:root .footer-wordmark.is-collage #footer-mark-shape {
+  /* Match the clipped artwork beneath its antialiased edge so the brand-blue
+     default logo cannot show through as a fringe. */
+  fill: var(--collage-ground);
+  stroke: var(--collage-outline);
+}
+.footer-wordmark-mark .editorial-collage path {
+  vector-effect: none;
+}
+:root .footer-wordmark.is-mosaic #footer-mark-shape {
+  fill: var(--paper);
+  stroke: var(--line);
+}
+.living-mosaic {
+  --mosaic-gap: var(--paper);
+  --mosaic-tile: #fff;
+  color: #505050;
+  pointer-events: none;
+  font-family: var(--site-font);
+  animation: collage-arrive 550ms ease-out both;
+}
+.mosaic-tile { animation: collage-arrive 700ms ease-out both; }
+.mosaic-face { filter: url(#mosaic-mercor-duotone); }
+:root[data-theme="dark"] .living-mosaic {
+  --mosaic-gap: var(--paper);
+  --mosaic-tile: #333333;
+  color: #dedede;
+}
+.collage-meta {
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+  fill: var(--collage-muted);
+}
+.collage-portrait {
+  filter: grayscale(1) contrast(0.95);
+}
+@keyframes collage-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.profession-pill rect {
+  fill: #fff;
+  stroke: #e5e5e5;
+  stroke-width: 1;
+}
+.profession-pill text {
+  fill: #1a1a1a;
+  stroke: none;
+  font-family: var(--site-font);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+:root[data-theme="dark"] .profession-pill rect {
+  fill: #383838;
+  stroke: #484848;
+}
+:root[data-theme="dark"] .profession-pill text {
+  fill: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-wordmark-mark {
+    transition: none;
+  }
+}
+.footer-wordmark-mark #footer-mark-shape path {
+  /* Screen-pixel stroke: the mark is scaled ~36x from a 24-unit viewBox, so a
+     scaling stroke would render as a heavy slab. Strokes are centred on the
+     path (browsers have no stroke-alignment), so half of the 2px sits outside
+     the fill - which is why the svg above needs overflow: visible. */
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5;
+}
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  margin-top: 70px;
+  font-size: 11px;
+  /* line-height 1 so each text box hugs its own ink. With the default leading
+     the box carries descender space the glyphs never use, so centring the box
+     leaves the text riding visibly high against the icons beside it, which are
+     centred on their glyphs. */
+  line-height: 1;
+  color: var(--muted);
+}
+.footer-bottom > * {
+  display: flex;
+  align-items: center;
+}
+.brand-light {
+  color: #efefeb;
+}
+/* Filled, not the outline lucide gives by default: at 12px an outlined pointer
+   reads as noise beside the text it labels. */
+.footer-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.footer-location > svg {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+.footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+.footer-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #a0a09a;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.footer-socials a:hover,
+.footer-socials a:focus-visible {
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+.footer-socials svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+}
+.footer-bottom > a:last-child {
+  margin-left: 20px;
+}
+.concept-note {
+  color: #9a9a94;
+  font-size: 10px;
+  margin-top: 28px;
+}
+.site-footer a:focus-visible {
+  outline-color: var(--primary-cta);
+}
+@keyframes story-enter {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate3d(0, -5px, 0);
+  }
+  to {
+    transform: translate3d(5px, 7px, 0);
+  }
+}
+@media (min-width: 1700px) {
+  :root {
+    --page-width: 1200px;
+  }
+  .header-inner {
+    height: 56px;
+  }
+  .desktop-nav {
+    gap: 28px;
+  }
+  .hero .visual-tile {
+    scale: 1.15;
+  }
+  .hero-copy p {
+    font-size: 18px;
+  }
+  .button {
+    min-height: 36px;
+  }
+  .hero .tile-6 {
+    left: 15%;
+  }
+  .hero .tile-7 {
+    right: 15%;
+  }
+}
+@media (max-width: 1200px) {
+  .header-inner {
+    gap: 26px;
+  }
+  .desktop-nav {
+    gap: 21px;
+  }
+  .secondary-nav {
+    gap: 22px;
+  }
+  .hero .visual-tile {
+    scale: 0.85;
+  }
+  .hero .tile-2 {
+    left: 14%;
+  }
+  .hero .tile-3 {
+    left: 39%;
+  }
+  .hero .tile-4 {
+    left: 62%;
+  }
+  .hero .tile-5 {
+    right: -4%;
+  }
+  .hero .tile-6 {
+    left: 5%;
+  }
+  .hero .tile-7 {
+    right: 5%;
+  }
+  .hero .tile-8 {
+    right: -12%;
+  }
+  .hero .tile-9 {
+    left: -8%;
+  }
+  .hero-copy h1 {
+    font-size: 43px;
+  }
+  .hero .tile-13 {
+    right: 6%;
+  }
+}
+@media (max-width: 900px) {
+  .apex-overview {
+    padding-top: 120px;
+    padding-bottom: 104px;
+  }
+  .apex-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 56px;
+    row-gap: 44px;
+  }
+  /* The odd board out spans both columns so its divider is a full rule, but its
+     list stays one column wide - the bars have to stay comparable across boards.
+     24px is the board's own inline padding, so the clamp lands exactly on the
+     width its siblings get. */
+  .apex-board:nth-child(3) {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .apex-board:nth-child(3) .apex-rank-list {
+    max-width: calc(50% - 24px);
+  }
+  :is(.apex-overview, .enterprise-overview) .experts-intro-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+  }
+  :is(.apex-overview, .enterprise-overview)
+    .experts-intro-row
+    > .experts-lede,
+  :is(.apex-overview, .enterprise-overview) .apex-lede-support {
+    grid-column: auto;
+  }
+  :is(.apex-overview, .enterprise-overview) .apex-lede-support {
+    padding-left: 0;
+    /* One column here, so the copy follows the heading instead of sitting
+       beside it and needs no offset. */
+    padding-top: 0;
+  }
+  .page-width {
+    width: calc(100% - 56px);
+  }
+  .desktop-nav {
+    gap: 17px;
+    font-size: 13px;
+  }
+  .category-nav {
+    gap: 19px;
+  }
+  .header-inner {
+    gap: 24px;
+    height: 56px;
+  }
+  .hero-copy h1 {
+    font-size: 38px;
+  }
+  .hero-copy p {
+    font-size: 15px;
+  }
+  .hero .tile-6 {
+    left: -5%;
+  }
+  .hero .tile-7 {
+    right: -8%;
+  }
+  .hero .tile-8 {
+    display: none;
+  }
+  .hero .tile-9 {
+    left: -12%;
+  }
+  .hero .tile-5 {
+    right: -12%;
+  }
+  .hero .tile-4 {
+    left: 66%;
+  }
+  .hero .tile-2 {
+    left: 7%;
+  }
+  .hero .tile-3 {
+    left: 37%;
+  }
+  .hero .tile-10 {
+    left: 13%;
+  }
+  .hero .tile-11 {
+    left: 40%;
+  }
+  .hero .tile-12 {
+    left: 73%;
+  }
+  .hero .tile-13 {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .apex-overview {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  .apex-grid {
+    grid-template-columns: 1fr;
+    margin-inline: 0;
+    margin-top: 44px;
+    padding-top: 32px;
+    row-gap: 36px;
+    border-left: 0;
+    border-right: 0;
+  }
+  .apex-board,
+  .apex-board:nth-child(3) {
+    padding: 0;
+    border-left: 0;
+    border-top: 0;
+  }
+  .apex-board + .apex-board {
+    padding-top: 36px;
+    border-top: 1px solid var(--line);
+  }
+  .apex-board:nth-child(3) .apex-rank-list {
+    max-width: none;
+  }
+  .apex-board-description {
+    min-height: 0;
+  }
+  .page-width {
+    width: calc(100% - 40px);
+  }
+  .desktop-nav {
+    display: none;
+  }
+  .menu-toggle {
+    display: flex;
+    margin-left: auto;
+    font-size: 13px;
+  }
+  .font-switcher {
+    left: 12px;
+    bottom: 12px;
+    grid-template-columns: 28px minmax(76px, auto) auto;
+    min-height: 34px;
+    font-size: 10px;
+  }
+  .font-switcher button {
+    width: 28px;
+    height: 28px;
+  }
+  .brand .logo-mark {
+    width: 24px;
+    height: 22px;
+  }
+  .hero {
+    height: 860px;
+    min-height: 100svh;
+    max-height: 1050px;
+    align-items: center;
+  }
+  .hero-copy {
+    padding: 22px 20px 0;
+    width: 100%;
+  }
+  .hero-copy h1 {
+    font-size: clamp(31px, 7vw, 44px);
+    white-space: normal;
+    max-width: 420px;
+    line-height: 1.04;
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .hero-copy p {
+    font-size: 15px;
+    margin-top: 18px;
+  }
+  .actions {
+    margin-top: 24px;
+  }
+  .hero .visual-tile {
+    scale: 0.75;
+  }
+  .hero .tile-1 {
+    left: -24%;
+    top: 2%;
+  }
+  .hero .tile-2 {
+    left: -6%;
+    top: 12%;
+  }
+  .hero .tile-3 {
+    left: 42%;
+    top: 5%;
+  }
+  .hero .tile-4 {
+    left: 81%;
+    top: 20%;
+  }
+  .hero .tile-5,
+  .hero .tile-6,
+  .hero .tile-7,
+  .hero .tile-8,
+  .hero .tile-9,
+  .hero .tile-14 {
+    display: none;
+  }
+  .hero .tile-10 {
+    left: -11%;
+    top: 71%;
+  }
+  .hero .tile-11 {
+    left: 27%;
+    top: 80%;
+  }
+  .hero .tile-12 {
+    left: 72%;
+    top: 69%;
+  }
+  .hero .tile-13 {
+    display: none;
+  }
+}
+@media (min-width: 1700px) {
+  .intro-statement {
+    margin-top: 210px;
+    margin-bottom: 200px;
+  }
+  .intro-statement > p {
+    font-size: 29px;
+  }
+  .stat {
+    min-height: 530px;
+  }
+  .stat-value {
+    font-size: 51px;
+  }
+  .stat-description {
+    font-size: 16px;
+  }
+  .section-heading {
+    font-size: 44px;
+  }
+  .service-content {
+    min-height: 360px;
+  }
+  .service-copy h3,
+  .service-copy p {
+    font-size: 16px;
+  }
+  .service-copy p {
+    max-width: 310px;
+  }
+  .service-links > a {
+    font-size: 26px;
+  }
+  .story-card {
+    height: 535px;
+  }
+  .story-copy h4 {
+    font-size: 37px;
+  }
+  .story-copy > p {
+    font-size: 14px;
+  }
+  .resource {
+    height: 240px;
+  }
+  .resource-title h3 {
+    font-size: 16px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1500px) {
+  .hero .tile-7 {
+    right: 7%;
+  }
+  .hero .tile-6 {
+    left: 7%;
+  }
+}
+@media (max-width: 1100px) {
+  .service-content {
+    gap: 55px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .service-links > a {
+    font-size: 20px;
+  }
+  .resource-grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 55px;
+  }
+  .resource {
+    height: 220px;
+  }
+  .resource:nth-child(2) {
+    border-right: 1px solid var(--line);
+  }
+  .resource-grid {
+    border-right: 0;
+  }
+  .resource:last-child {
+    border-right: 1px solid var(--line);
+  }
+  .footer-column li {
+    font-size: 12px;
+  }
+  .story-copy h4 {
+    font-size: 26px;
+  }
+  .intro-statement {
+    width: 60%;
+    margin-left: 25%;
+  }
+  .intro-statement > p {
+    font-size: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .investor-logos {
+    gap: 24px;
+  }
+  .investor-logos img {
+    max-width: 17%;
+    height: 20px !important;
+  }
+  .intro-statement {
+    width: 69%;
+    margin: 130px 0 130px 20%;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 50px;
+  }
+  .stat {
+    min-height: 280px;
+  }
+  .stat:nth-child(2) {
+    border-right: 1px solid var(--line);
+  }
+  .stats-grid {
+    border-right: 0;
+  }
+  .stat:last-child {
+    border-right: 1px solid var(--line);
+  }
+  .stat-value {
+    font-size: 42px;
+  }
+  .services {
+    padding-top: 70px;
+  }
+  .section-heading {
+    font-size: 34px;
+  }
+  .service-content {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    padding: 42px 0;
+    min-height: 300px;
+  }
+  .service-copy {
+    align-self: end;
+  }
+  .service-links {
+    grid-column: 1;
+    align-self: start;
+    align-items: flex-start;
+    margin-top: 8px;
+  }
+  .service-links > a {
+    font-size: 18px;
+  }
+  .services > .section-heading {
+    margin-bottom: 55px;
+  }
+  .stories-grid {
+    margin-top: 50px;
+  }
+  .story-card {
+    height: 400px;
+  }
+  .story-copy {
+    max-width: 85%;
+    top: 47%;
+  }
+  .story-copy h4 {
+    font-size: 26px;
+  }
+  .story-copy > p {
+    max-width: 230px;
+  }
+  .story-portrait {
+    opacity: 0.42;
+    width: 53%;
+  }
+  .footer-columns {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 45px;
+    border-right: 0;
+  }
+  .footer-column:nth-child(3) {
+    border-right: 0;
+  }
+  .footer-column:last-child {
+    border-right: 1px solid var(--line);
+  }
+  .footer-column ul {
+    margin-top: 40px;
+  }
+  .footer-column li {
+    font-size: 13px;
+  }
+  .get-started .section-top {
+    align-items: flex-start;
+  }
+  .get-started .actions {
+    flex-shrink: 0;
+  }
+  .footer-bottom {
+    gap: 20px;
+  }
+  .footer-bottom > a:last-child {
+    margin-left: 0;
+  }
+}
+@media (max-width: 680px) {
+  .investor-strip {
+    padding-top: 25px;
+  }
+  .investor-strip > .eyebrow {
+    font-size: 10px;
+    margin-bottom: 24px;
+  }
+  .investor-logos {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px 30px;
+  }
+  .investor-logos img {
+    max-width: 29%;
+    height: 18px !important;
+  }
+  .investor-logos .investor-menlo {
+    height: 24px !important;
+  }
+  .intro-statement {
+    width: 100%;
+    margin: 105px 0 95px;
+  }
+  .intro-statement > p {
+    font-size: 24px;
+    line-height: 1.3;
+    max-width: 450px;
+  }
+  .intro-statement .quiet-link {
+    margin-top: 20px;
+  }
+  .stats-grid {
+    row-gap: 35px;
+  }
+  .stat {
+    min-height: 225px;
+    padding: 0 9px;
+  }
+  .stat-value {
+    font-size: 37px;
+  }
+  .stat-description {
+    font-size: 13px;
+    max-width: 130px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .data-note {
+    font-size: 9px;
+    margin-top: 20px;
+  }
+  .section-heading {
+    font-size: 31px;
+    max-width: 280px;
+  }
+  .services {
+    padding-top: 70px;
+  }
+  .services > .section-heading {
+    margin-bottom: 45px;
+  }
+  .service-content {
+    grid-template-columns: 1fr;
+    padding: 30px 0 38px;
+    gap: 28px;
+    min-height: 0;
+  }
+  .service-copy {
+    grid-row: 1;
+    max-width: 300px;
+  }
+  .service-copy h3 {
+    font-size: 15px;
+  }
+  .service-copy p {
+    font-size: 14px;
+    max-width: 310px;
+  }
+  .service-links {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .service-links > a {
+    font-size: 19px;
+  }
+  .service-links > a > span {
+    position: static;
+    opacity: 1;
+    display: inline-block;
+    margin-left: 8px;
+    transform: none;
+    font-size: 14px;
+    color: #92928c;
+  }
+  .expert-stories {
+    padding-top: 55px;
+    margin-top: 20px;
+  }
+  .expert-stories .section-heading {
+    max-width: 240px;
+  }
+  .carousel-controls {
+    gap: 11px;
+  }
+  .carousel-controls button {
+    font-size: 35px;
+    padding: 2px 3px;
+  }
+  .stories-grid {
+    grid-template-columns: 1fr;
+    margin-top: 40px;
+  }
+  .story-position-1 {
+    display: none;
+  }
+  .story-card {
+    height: 395px;
+  }
+  .story-copy {
+    max-width: 72%;
+  }
+  .story-copy h4 {
+    font-size: 29px;
+  }
+  .story-portrait {
+    width: 48%;
+    opacity: 0.65;
+  }
+  .stories-bottom {
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .stories-bottom > .eyebrow {
+    flex-shrink: 0;
+  }
+  .stories-bottom > .quiet-link {
+    font-size: 11px;
+    text-align: right;
+    max-width: 190px;
+  }
+  .get-started {
+    margin-top: 70px;
+    padding-top: 55px;
+    margin-bottom: 65px;
+  }
+  .get-started .section-top {
+    display: block;
+  }
+  .get-started .actions {
+    justify-content: flex-start;
+    margin-top: 24px;
+  }
+  .resource-grid {
+    margin-top: 45px;
+    row-gap: 34px;
+  }
+  .resource {
+    height: 190px;
+    padding-inline: 8px;
+  }
+  .resource-title h3 {
+    font-size: 13px;
+    max-width: 150px;
+  }
+  .resource-title h3 span {
+    display: none;
+  }
+  .resource:nth-child(2),
+  .resource:last-child {
+    border-right: 1px solid var(--line);
+  }
+  .site-footer {
+    padding: 55px 0 0;
+  }
+  .footer-invitation {
+    font-size: 31px;
+    letter-spacing: -0.04em;
+  }
+  .footer-columns {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 65px;
+    row-gap: 35px;
+  }
+  .footer-column:nth-child(3) {
+    border-right: 0;
+  }
+  .footer-column:nth-child(even) {
+    border-right: 1px solid var(--line);
+  }
+  .footer-column h2 {
+    font-size: 10px;
+  }
+  .footer-column ul {
+    margin-top: 38px;
+  }
+  .footer-column li {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .footer-bottom {
+    flex-wrap: wrap;
+    margin-top: 45px;
+    gap: 20px 24px;
+    font-size: 10px;
+  }
+  .footer-bottom .brand {
+    flex-basis: 100%;
+  }
+  .footer-socials {
+    order: 5;
+    width: 100%;
+    margin-left: 0;
+  }
+  .footer-bottom > a:last-child {
+    margin-left: auto;
+  }
+  .concept-note {
+    font-size: 9px;
+    line-height: 1.5;
+  }
+  .quiet-link {
+    font-size: 12px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .hero .tile-7 {
+    right: 0%;
+  }
+  .hero .tile-6 {
+    left: 0%;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .hero .tile-7 {
+    right: -8%;
+  }
+  .hero .tile-6 {
+    left: -7%;
+  }
+}
+@media (max-width: 900px) {
+  .experts-overview {
+    margin-top: 0;
+    padding-top: 108px;
+    padding-bottom: 96px;
+  }
+  :is(.experts-intro-row, .experts-showcase-row) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+  }
+  .experts-showcase-row {
+    margin-top: 56px;
+  }
+  .experts-lede > h2 {
+    max-width: 20ch;
+    font-size: 34px;
+  }
+  .expert-proof-grid {
+    gap: 28px;
+  }
+  .home-hero {
+    min-height: auto;
+    padding: 126px 0 64px;
+  }
+  .home-hero-inner {
+    width: calc(100% - 56px);
+    min-height: 0;
+  }
+  .home-hero-top {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .home-hero-heading,
+  .home-hero-supporting {
+    grid-column: auto;
+  }
+  .home-hero-supporting {
+    max-width: 480px;
+    margin-top: 0;
+    padding-inline: 0;
+  }
+  .home-hero-grid {
+    flex: none;
+    min-height: 500px;
+    margin-top: 80px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-hero-card:nth-child(3),
+  .home-hero-card:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+  .home-hero-card-title {
+    margin-top: 72px;
+  }
+}
+@media (max-width: 680px) {
+  .experts-overview {
+    margin-top: 0;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  :is(.experts-intro-row, .experts-showcase-row) {
+    gap: 44px;
+  }
+  .experts-showcase-row {
+    margin-top: 44px;
+  }
+  .experts-lede > .eyebrow {
+    margin-bottom: 20px;
+  }
+  .experts-lede > h2 {
+    max-width: 440px;
+    font-size: 32px;
+  }
+  .expert-proof-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .expert-proof-value {
+    font-size: 24px;
+  }
+  .latest-role {
+    padding: 20px 0;
+  }
+  .latest-role-title,
+  .latest-role-rate {
+    font-size: 15px;
+  }
+  .home-hero {
+    padding: 112px 0 64px;
+  }
+  .home-hero-inner {
+    width: calc(100% - 40px);
+  }
+  .home-hero-grid {
+    min-height: 0;
+    margin-top: 64px;
+    grid-template-columns: 1fr;
+  }
+  .home-hero-card {
+    /* Symmetric, and on the same 28px step as .blog-card / .enterprise-track.
+       Was 18/14 - the tightest and only asymmetric row on the page. */
+    min-height: 0;
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .home-hero-card:last-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .home-hero-card-title {
+    margin-top: 0;
+    font-size: 18px;
+  }
+  .persona-mark {
+    margin-top: 0;
+  }
+  .home-hero-card-description {
+    min-height: 0;
+  }
+}
+@media (min-width: 681px) {
+  .mobile-nav {
+    display: none;
+  }
+}
+
+/* Final mobile rhythm. These rules intentionally sit after the component
+   breakpoints so stacked sections share one gutter and one spacing cadence. */
+@media (max-width: 680px) {
+  .page-width,
+  .home-hero-inner {
+    width: calc(100% - 40px);
+  }
+
+  .home-hero {
+    padding: 96px 0 56px;
+  }
+  .home-hero-top {
+    gap: 28px;
+  }
+  .home-hero-heading {
+    font-size: 36px;
+    line-height: 1.12;
+  }
+  .home-hero-grid {
+    margin-top: 52px;
+  }
+  .home-hero-card {
+    padding: 28px 0;
+  }
+  .home-hero-card-title {
+    margin-top: 16px;
+  }
+  .home-hero-card-description {
+    margin-top: 10px;
+  }
+
+  :is(
+      .experts-overview,
+      .apex-overview,
+      .enterprise-overview,
+      .blog-overview,
+      .press-overview
+    ) {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  :is(.experts-intro-row, .experts-showcase-row) {
+    gap: 36px;
+  }
+  .experts-showcase-row {
+    margin-top: 40px;
+  }
+  .experts-lede > .eyebrow {
+    margin-bottom: 16px;
+  }
+  .experts-lede > h2 {
+    font-size: 30px;
+    line-height: 1.16;
+  }
+  .experts-overview-intro {
+    margin-top: 20px;
+  }
+
+  :is(.apex-grid, .enterprise-grid, .blog-grid, .press-grid) {
+    margin-top: 40px;
+  }
+  .apex-grid {
+    padding-top: 0;
+    row-gap: 0;
+  }
+  .apex-board + .apex-board {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-left: 0;
+  }
+  .apex-board-description {
+    margin-left: 0;
+  }
+  .enterprise-track,
+  .blog-card,
+  .blog-card:first-child,
+  .blog-card:last-child,
+  .blog-card:nth-child(2n) {
+    padding: 28px 0;
+  }
+  .blog-card + .blog-card {
+    border-left: 0;
+  }
+  .blog-card-content {
+    margin-top: 48px;
+  }
+  .blog-heading-support,
+  .press-heading-support {
+    margin-top: 28px;
+  }
+  .press-card > .card-body {
+    min-height: 230px;
+    padding: 24px 0;
+  }
+  .press-card:last-child {
+    border-right: 0;
+  }
+  .press-mark {
+    min-height: 84px;
+  }
+
+  .site-footer {
+    padding-top: 56px;
+  }
+  .footer-columns {
+    margin-top: 56px;
+    row-gap: 32px;
+  }
+  .footer-column {
+    padding-inline: 16px;
+    border-right: 0;
+    border-left: 0;
+  }
+  .footer-column:nth-child(even) {
+    border-right: 0;
+    border-left: 1px solid var(--line);
+  }
+  .footer-column ul {
+    margin-top: 32px;
+  }
+  .footer-bottom {
+    flex-wrap: wrap;
+    row-gap: 18px;
+  }
+  .footer-socials {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* Dark mode keeps the same restrained, low-contrast hierarchy as the paper
+   theme. It is toggled with D and uses tokens wherever the layout already does. */
+:root[data-theme="dark"] {
+  color: #f1f1ed;
+  background: #0d0d0d;
+  --paper: #0d0d0d;
+  --ink: #f1f1ed;
+  --muted: #979792;
+  --line: rgb(255 255 255 / 0.055);
+  --primary-cta: #4668ff;
+  /* Keep white selected text readable against the lighter dark-theme accent. */
+  --selection-bg: color-mix(in srgb, var(--primary-cta) 70%, #000);
+  /* Lighter on hover here, matching the light theme's direction of travel. */
+  --primary-cta-hover: color-mix(in srgb, var(--primary-cta) 85%, #fff);
+  --primary-cta-edge: color-mix(in srgb, var(--primary-cta) 65%, #000);
+  --grain-opacity: 0.035;
+}
+:root[data-theme="dark"] body {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .font-switcher {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(13 13 13 / 0.9);
+  box-shadow: 0 5px 24px rgb(0 0 0 / 0.28);
+}
+:root[data-theme="dark"] .secondary-nav .header-login-button {
+  border-color: rgb(255 255 255 / 0.04);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+:root[data-theme="dark"] .secondary-nav .header-login-button:hover,
+:root[data-theme="dark"] .secondary-nav .header-login-button:focus-visible {
+  border-color: rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--ink);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.24);
+}
+:root[data-theme="dark"] :is(.home-hero-card-title > span, .apex-board-title > span, .blog-feature-title svg, .blog-card-title svg) {
+  color: #5b5b57;
+}
+:root[data-theme="dark"] .apex-bar {
+  background: #2a2a28;
+}
+:root[data-theme="dark"] .carousel-dots button {
+  background: #555550;
+}
+:root[data-theme="dark"] .carousel-dots button:hover {
+  background: #777771;
+}
+:root[data-theme="dark"] .footer-column li {
+  color: #aaa9a3;
+}
+:root[data-theme="dark"] .footer-socials a {
+  color: #777772;
+}
+:root[data-theme="dark"] .investor-logos img {
+  filter: invert(1) grayscale(1);
+  opacity: 0.82;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Section rules draw in on entry.
+
+   A border cannot be transformed, so the border-top stays in the box model as a
+   transparent hairline - layout is byte-for-byte unchanged - and the visible
+   line is a ::before that scaleX()es from the left. --rule-scale defaults to 1,
+   so with JS off (or under prefers-reduced-motion, where the whole GSAP block
+   is skipped) the rules simply render as they always did.
+
+   Kept last in the file so the transparent border-top-color wins over each
+   section's own rule without needing !important. */
+.expert-stories,
+.experts-overview,
+.apex-overview,
+.enterprise-overview,
+.blog-overview,
+.press-overview,
+.get-started,
+.site-footer {
+  position: relative;
+  border-top-color: transparent;
+}
+.expert-stories::before,
+.experts-overview::before,
+.apex-overview::before,
+.enterprise-overview::before,
+.blog-overview::before,
+.press-overview::before,
+.get-started::before,
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+  transform: scaleX(var(--rule-scale, 1));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* Card hover keeps the normal ink and arrow motion. Only the title's own
+   hit area gains the accent; keyboard focus on the card gets the same cue. */
+:root :is(.desktop-nav, .mobile-nav, .footer-column, .footer-socials, .service-links) a:is(:hover, :focus-visible),
+:root :is(.quiet-link, .home-hero-supporting-link, .apex-board-title, .menu-toggle, .button-light):is(:hover, :focus-visible),
+:root .footer-bottom > a:is(:hover, :focus-visible),
+:root .secondary-nav .header-login-button:is(:hover, :focus-visible),
+:root[data-theme] .secondary-nav .header-login-button:is(:hover, :focus-visible),
+:root .home-hero-card-title:hover,
+:root .home-hero-card-title:hover > span,
+:root .home-hero-card:focus-visible .home-hero-card-title,
+:root .home-hero-card:focus-visible .home-hero-card-title > span,
+:root :is(.latest-role-title, .latest-role-rate):hover,
+:root .latest-role:focus-visible :is(.latest-role-title, .latest-role-rate),
+:root .apex-board-title:is(:hover, :focus-visible) > span,
+:root .blog-card-title:hover,
+:root .blog-card-title:hover > svg,
+:root .blog-card:focus-visible .blog-card-title,
+:root .blog-card:focus-visible .blog-card-title > svg,
+:root .blog-feature-title:hover,
+:root .blog-feature-title:hover > svg,
+:root .blog-feature:focus-visible .blog-feature-title,
+:root .blog-feature:focus-visible .blog-feature-title > svg,
+:root .press-card-title:hover,
+:root .press-card-title:hover > svg,
+:root .press-card:focus-visible .press-card-title,
+:root .press-card:focus-visible .press-card-title > svg,
+:root .resource-title h3:hover,
+:root .resource:focus-visible .resource-title h3 {
+  color: var(--primary-cta);
+}
+
+/* Prevent stretched flex/grid labels from activating across empty card space. */
+:is(.home-hero-card-title, .latest-role-title, .blog-card-title, .blog-feature-title, .resource-title h3) {
+  width: fit-content;
+}
+
+:is(.latest-role-title, .latest-role-rate, .home-hero-card-title, .blog-card-title, .press-card-title) {
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+/* Let the column rules frame the content and meet the gradient's top edge. */
+@media (min-width: 901px) {
+  :is(.apex-board, .enterprise-track):first-child {
+    border-left: 1px solid var(--line);
+  }
+
+  :is(.apex-board, .enterprise-track):last-child {
+    border-right: 1px solid var(--line);
+  }
+
+  /* Match the edge-card selectors above so their padding shorthand cannot
+     leave the first/last blog cards higher than the middle columns. */
+  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card),
+  .blog-card:first-child,
+  .blog-card:last-child {
+    padding-block: 32px;
+    margin-block: -32px;
+  }
+
+  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card)::before {
+    top: 0;
+  }
+}
+
+.custom-cursor-label {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  .custom-cursor {
+    position: fixed;
+    z-index: 2147483647;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    translate: -50% -50%;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 120ms ease-out, width 180ms ease, height 180ms ease;
+    will-change: transform;
+  }
+
+  .custom-cursor-shape {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 20%;
+    background: var(--ink);
+    transition: background-color 150ms ease-out;
+    will-change: transform;
+  }
+
+  .custom-cursor[data-visible="true"] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .custom-cursor[data-interactive="true"] .custom-cursor-shape {
+    background: var(--primary-cta);
+  }
+
+  :root:has(.footer-wordmark[data-logo-stage="0"]:hover) .custom-cursor[data-over-logo="true"]:not([data-logo-action="true"]) .custom-cursor-shape {
+    background: #fff;
+  }
+
+  .custom-cursor-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 500 12px/1 var(--body-font);
+    color: var(--ink);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 140ms ease, transform 180ms ease;
+  }
+  .custom-cursor[data-logo-action="true"] {
+    width: 48px;
+    height: 28px;
+  }
+  :root .custom-cursor[data-logo-action="true"] .custom-cursor-shape {
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.16);
+  }
+  .custom-cursor[data-logo-action="true"] .custom-cursor-label {
+    opacity: 1;
+    transform: scale(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .custom-cursor,
+    .custom-cursor-label {
+      transition: none;
+    }
+  }
+}
+
+.footer-wordmark.is-3d {
+  position: relative;
+}
+.footer-wordmark.is-3d > .footer-wordmark-mark {
+  transition: opacity 300ms ease;
+}
+.footer-wordmark.is-3d.has-3d-renderer > .footer-wordmark-mark {
+  opacity: 0;
+}
+.footer-logo-3d {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.footer-logo-3d canvas {
+  opacity: 0;
+  transition: opacity 300ms ease;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-wordmark.has-3d-renderer .footer-logo-3d canvas {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-wordmark.is-3d > .footer-wordmark-mark,
+  .footer-logo-3d canvas {
+    transition: none;
+  }
+}
