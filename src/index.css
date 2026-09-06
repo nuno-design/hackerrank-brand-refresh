@@ -4466,7 +4466,7 @@ h3.eyebrow {
   --ink: #f1f1ed;
   --muted: #979792;
   --line: rgb(255 255 255 / 0.055);
-  --primary-cta: #4668ff;
+  --primary-cta: #50ff76;
   /* Keep white selected text readable against the lighter dark-theme accent. */
   --selection-bg: color-mix(in srgb, var(--primary-cta) 70%, #000);
   /* Lighter on hover here, matching the light theme's direction of travel. */
