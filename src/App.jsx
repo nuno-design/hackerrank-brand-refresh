@@ -1073,7 +1073,7 @@ function ChakraPage() {
         <p>Try an interview from the candidate’s side. Explore how Chakra asks follow-up questions and turns a conversation into evidence for your team.</p>
       </div>
       <div className="chakra-demo-media"><video src="/videos/chakra-demo.mp4" aria-label="See Chakra in action" autoPlay muted loop playsInline preload="auto" /></div>
-      <div className="chakra-demo-roles"><p className="eyebrow">Try an interview</p>{latestRoles.map(([role, team, label, href]) => <a href={href} key={role}><span><strong>{role}</strong><small>{team}</small></span><span className="chakra-demo-role-action">Try interview <ArrowUpRight aria-hidden="true" /></span></a>)}<a className="chakra-demo-all" href={CHAKRA}>Explore Chakra <ArrowUpRight aria-hidden="true" /></a></div>
+      <div className="chakra-demo-roles">{latestRoles.map(([role, team, label, href]) => <a href={href} key={role}><span><strong>{role}</strong><small>{team}</small></span><span className="chakra-demo-role-action">Try interview <ArrowUpRight aria-hidden="true" /></span></a>)}<a className="chakra-demo-all" href={CHAKRA}>Explore Chakra <ArrowUpRight aria-hidden="true" /></a></div>
     </section>
     <div className="chakra-details page-width">
       {steps.map(step => <section className="chakra-detail" id={step.id} key={step.id} aria-labelledby={`${step.id}-heading`}>
