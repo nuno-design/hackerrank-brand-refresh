@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <filter id="warm-highlights" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0" />
+    <!-- Map shading through forest green, logo green, pale yellow, and white. -->
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.012 0 0 0.97 1" />
+      <feFuncG type="table" tableValues="0.18 0.79216 0.79216 0.97 1" />
+      <feFuncB type="table" tableValues="0.07 0.34902 0.34902 0.82 1" />
+    </feComponentTransfer>
+  </filter>
+</svg>

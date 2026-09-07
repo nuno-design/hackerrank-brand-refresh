@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import {
-  AmbientLight, CanvasTexture, Color, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
-  Group, Mesh, MeshPhysicalMaterial, NoToneMapping, OrthographicCamera, PMREMGenerator, Scene, SRGBColorSpace, WebGLRenderer,
+  AmbientLight, Color, DirectionalLight, ExtrudeGeometry,
+  Group, Mesh, MeshPhysicalMaterial, NoToneMapping, OrthographicCamera, PMREMGenerator, Scene, WebGLRenderer,
 } from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -52,28 +52,28 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
     rim.position.set(2500, 1000, -3500);
     scene.add(rim);
 
-    const gradientCanvas = document.createElement("canvas");
-    gradientCanvas.width = gradientCanvas.height = 256;
-    const gradientContext = gradientCanvas.getContext("2d");
-    const gradientTexture = new CanvasTexture(gradientCanvas);
-    gradientTexture.colorSpace = SRGBColorSpace;
-    const face = new MeshPhysicalMaterial({
-      map: gradientTexture, metalness: 0.95, roughness: 0.17,
-      // Preserve the brand color in shadow while the studio adds moving reflections.
-      emissiveMap: gradientTexture, emissive: 0xffffff, emissiveIntensity: 0.7,
-      clearcoat: 0.65, clearcoatRoughness: 0.08, envMapIntensity: 0.8,
-    });
-    const edge = new MeshPhysicalMaterial({
-      metalness: 1, roughness: 0.14,
-      clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.4,
-    });
-    const source = `<svg xmlns="http://www.w3.org/2000/svg">${mercorPaths.map((d) => `<path d="${d}"/>`).join("")}</svg>`;
-    const geometries = new SVGLoader().parse(source).paths.map((path) => {
+    // Polished metal caps catch the studio softboxes while retaining brand tint.
+    const faces = [0, 1].map(() => new MeshPhysicalMaterial({
+      metalness: 0.85, roughness: 0.23,
+      clearcoat: 0.5, clearcoatRoughness: 0.15, envMapIntensity: 1.0,
+    }));
+    const edges = [0, 1].map(() => new MeshPhysicalMaterial({
+      metalness: 0.95, roughness: 0.18,
+      clearcoat: 0.65, clearcoatRoughness: 0.12, envMapIntensity: 1.25,
+    }));
+    // Expand the SVG's centered 0.5-unit H stroke into its actual silhouette.
+    // Both outlines now occupy y=0..20, including their identical bevels.
+    const outlines = [
+      "M0 0H4.44141V7.65234H10.6357V0H15.0771V20H10.6357V12.4121H4.44141V20H0Z",
+      mercorPaths[1],
+    ];
+    const source = `<svg xmlns="http://www.w3.org/2000/svg">${outlines.map((d) => `<path d="${d}"/>`).join("")}</svg>`;
+    const geometries = new SVGLoader().parse(source).paths.map((path, index) => {
       const geometry = new ExtrudeGeometry(SVGLoader.createShapes(path), {
-        depth: 1.8, bevelEnabled: true, bevelThickness: 0.13,
-        bevelSize: 0.13, bevelSegments: 8, curveSegments: 64, steps: 1,
+        depth: 2.8, bevelEnabled: true, bevelThickness: 0.08,
+        bevelSize: 0.06, bevelSegments: 4, curveSegments: 32, steps: 1,
       });
-      const capNormals = geometry.attributes.normal.array.slice();
+    const capNormals = geometry.attributes.normal.array.slice();
       // Smooth adjoining curved faces while retaining deliberate sharp corners.
       // Work at a larger scale so normal welding preserves the tiny bevel steps.
       geometry.scale(100, 100, 100);
@@ -90,14 +90,8 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
         }
       }
       normals.needsUpdate = true;
-      const positions = geometry.attributes.position;
-      const uv = [];
-      for (let i = 0; i < positions.count; i++) {
-        uv.push(positions.getX(i) / 32.5859, 1 - positions.getY(i) / 23.3958);
-      }
-      geometry.setAttribute("uv", new Float32BufferAttribute(uv, 2));
-      const mesh = new Mesh(geometry, [face, edge]);
-      mesh.position.set(-32.5859 / 2, 23.3958 / 2, -0.9);
+      const mesh = new Mesh(geometry, [faces[index], edges[index]]);
+      mesh.position.set(-31.8617 / 2, 20 / 2, -1.4);
       mesh.scale.y = -1;
       logo.add(mesh);
       return geometry;
@@ -130,18 +124,12 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
 
     function updateTheme() {
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--primary-cta").trim();
-      const base = new Color(accent);
-      const deep = base.clone().convertLinearToSRGB().multiplyScalar(0.76).convertSRGBToLinear();
-      edge.color.copy(deep);
-      // Use the actual SVG stop colors. Canvas interpolates them in sRGB,
-      // matching the SVG rather than approximating its ramp at mesh vertices.
-      const gradient = gradientContext.createLinearGradient(0, 0, 256, 256);
-      for (const stop of frame.querySelectorAll("#footer-brand-gradient stop")) {
-        gradient.addColorStop(Number(stop.getAttribute("offset") || 0), getComputedStyle(stop).stopColor);
-      }
-      gradientContext.fillStyle = gradient;
-      gradientContext.fillRect(0, 0, 256, 256);
-      gradientTexture.needsUpdate = true;
+      const dark = document.documentElement.dataset.theme === "dark";
+      const colors = [new Color(dark ? "#f1f2f4" : "#101217"), new Color(accent)];
+      colors.forEach((color, index) => {
+        faces[index].color.copy(color);
+        edges[index].color.copy(color).multiplyScalar(0.7);
+      });
       draw();
     }
     function resize() {
@@ -157,7 +145,7 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
       camera.bottom = -height / 2;
       camera.updateProjectionMatrix();
       layout = {
-        startScale: svgBounds.width / 32.5859,
+        startScale: svgBounds.width / 31.8617,
         endScale: Math.min(width / 36, height / 28),
         startX: svgBounds.left + svgBounds.width / 2 - hostBounds.left - width / 2,
         startY: height / 2 - (svgBounds.top + svgBounds.height / 2 - hostBounds.top),
@@ -265,9 +253,8 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
       document.removeEventListener("visibilitychange", updatePlayback);
       frame.classList.remove("has-3d-renderer");
       geometries.forEach((geometry) => geometry.dispose());
-      face.dispose();
-      edge.dispose();
-      gradientTexture.dispose();
+      faces.forEach((material) => material.dispose());
+      edges.forEach((material) => material.dispose());
       reflections.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

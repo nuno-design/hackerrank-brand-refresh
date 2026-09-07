@@ -22,6 +22,8 @@ import {
 
 import {
   faYoutube,
+  faLinkedinIn,
+  faInstagram,
 } from "@fortawesome/free-brands-svg-icons";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 
@@ -31,6 +33,7 @@ const ProfessionPhysics = lazy(() => import("./ProfessionPhysics"));
 const EditorialCollage = lazy(() => import("./EditorialCollage"));
 const LivingMosaic = lazy(() => import("./LivingMosaic"));
 const RotatingLogo = lazy(() => import("./RotatingLogo"));
+const GlassWall = lazy(() => import("./GlassWall"));
 const Blueprint = lazy(() => import("./Blueprint"));
 
 const FONT_LOADERS = {
@@ -169,7 +172,7 @@ function RevealAnimations() {
     const splits = [];
     const metricFinals = [];
     const context = gsap.context(() => {
-      const heroHeading = document.querySelector(".home-hero-heading");
+      const heroHeading = document.querySelector(".home-hero-heading:not([data-typewriter])");
 
       if (heroHeading) {
         splits.push(
@@ -191,7 +194,8 @@ function RevealAnimations() {
         );
       }
 
-      gsap.from(".home-hero-supporting > *", {
+      gsap.set(".home-hero-supporting > *", { clearProps: "transform,opacity,visibility" });
+      gsap.from(".home-hero-supporting", {
         y: 16,
         autoAlpha: 0,
         duration: 0.5,
@@ -519,11 +523,10 @@ function SmoothScroll() {
 }
 
 const HEADER_TABS = [
-  { label: "Products", href: "#products" },
-  { label: "Solutions", href: "#skills" },
-  { label: "Resources", href: "#resources" },
-  { label: "Pricing", href: `${HACKERRANK}/work/pricing` },
-  { label: "Human Data", href: `${HACKERRANK}/astra` },
+  { label: "Products", href: `${HACKERRANK}/products/screen` },
+  { label: "Solutions", href: `${HACKERRANK}/products/skillup` },
+  { label: "Resources", href: `${HACKERRANK}/blog/` },
+  { label: "Pricing", href: `${HACKERRANK}/work/pricing`, showChevron: false },
 ];
 
 const HEADER_ACTIONS = [
@@ -685,7 +688,7 @@ function Brand({ light = false }) {
   return (
     <a
       className={`brand${light ? " brand-light" : ""}`}
-      href="#top"
+      href="/"
       aria-label="HackerRank home"
     >
       <LogoMark />
@@ -693,7 +696,8 @@ function Brand({ light = false }) {
   );
 }
 
-function Header() {
+function Header({ chakra = false }) {
+  const actions = chakra ? HEADER_ACTIONS.filter(action => action.label !== "Request Demo") : HEADER_ACTIONS;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -833,7 +837,7 @@ function Header() {
       <i ref={progressRef} />
     </div>
     <header
-      className={`site-header${scrolled ? " is-scrolled" : ""}${headerVisible ? "" : " is-hidden"}${menuOpen ? " menu-open" : ""}`}
+      className={`site-header${chakra ? " chakra-header" : ""}${scrolled ? " is-scrolled" : ""}${headerVisible ? "" : " is-hidden"}${menuOpen ? " menu-open" : ""}`}
       onFocus={() => setHeaderVisible(true)}
     >
       <div className="header-inner page-width">
@@ -842,12 +846,12 @@ function Header() {
           {HEADER_TABS.map((tab) => (
             <a className="nav-tab" href={tab.href} key={tab.label}>
               {tab.label}
-              <span className="nav-chevron" aria-hidden="true" />
+              {tab.showChevron !== false && <span className="nav-chevron" aria-hidden="true" />}
             </a>
           ))}
         </nav>
         <nav className="desktop-nav secondary-nav" aria-label="Quick links">
-          {HEADER_ACTIONS.map(({ label, href, className }) => (
+          {actions.map(({ label, href, className }) => (
             <a className={className} href={href} key={label}>
               <span>{label}</span>
             </a>
@@ -873,7 +877,7 @@ function Header() {
       >
         {[
           ...HEADER_TABS.map(({ label, href }) => [label, href]),
-          ...HEADER_ACTIONS.map(({ label, href }) => [label, href]),
+          ...actions.map(({ label, href }) => [label, href]),
         ].map(([label, href]) => (
           <a key={label} href={href} onClick={() => setMenuOpen(false)}>
             {label}
@@ -968,36 +972,169 @@ function PersonaMark({ type }) {
     </svg>
   );
 }
-function Hero() {
-  const paths = [
-    { mark: "enterprises", eyebrow: "Developers", title: "Build your skills", description: "Practice coding and prepare for your next opportunity", href: WORK },
-    { mark: "companies", eyebrow: "Chakra", title: "Meet your AI interviewer", description: "Explore what candidates know through adaptive conversations", href: "#chakra" },
-    { mark: "experts", eyebrow: "Hiring teams", title: "Hire with confidence", description: "Evaluate coding ability in work that reflects your role", href: "#products" },
-    { mark: "labs", eyebrow: "Organizations", title: "Grow your team", description: "Develop the skills your business needs next", href: "#skills" },
+const HOME_TYPING_WORDS = ["Hire", "Upskill", "Become"];
+const CHAKRA_TYPING_WORDS = ["real potential", "deeper thinking", "what matters"];
+
+function HeroTypingWord({ words = HOME_TYPING_WORDS }) {
+  const [word, setWord] = useState(words[0]);
+  const [isTyping, setIsTyping] = useState(false);
+  const slotRef = useRef(null);
+  const wordRef = useRef(null);
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    const text = wordRef.current;
+    let initialized = false;
+    const resize = () => {
+      const width = text.getBoundingClientRect().width + parseFloat(getComputedStyle(slot).fontSize) * 0.51;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.to(slot, { width, duration: initialized && !reduced ? 0.09 : 0, ease: "power1.inOut", overwrite: true });
+      initialized = true;
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(text);
+    resize();
+    return () => { observer.disconnect(); gsap.killTweensOf(slot); };
+  }, []);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer;
+    const start = () => {
+      clearTimeout(timer);
+      setWord(words[0]);
+      setIsTyping(false);
+      if (motion.matches) return;
+      let index = 0;
+      let length = words[0].length;
+      let deleting = true;
+      const tick = () => {
+        setIsTyping(true);
+        if (deleting) {
+          length -= 1;
+          setWord(words[index].slice(0, length));
+          if (length === 0) {
+            deleting = false;
+            index = (index + 1) % words.length;
+            timer = setTimeout(tick, 500);
+          } else timer = setTimeout(tick, 65 + Math.random() * 30);
+        } else {
+          length += 1;
+          setWord(words[index].slice(0, length));
+          if (length === words[index].length) {
+            deleting = true;
+            timer = setTimeout(() => {
+              setIsTyping(false);
+              timer = setTimeout(tick, 4350);
+            }, 150);
+          } else {
+            const justTyped = words[index][length - 1];
+            const delay = justTyped === " " ? 160 + Math.random() * 50 : 85 + Math.random() * 55;
+            timer = setTimeout(tick, delay);
+          }
+        }
+      };
+      timer = setTimeout(tick, 4500);
+    };
+    start();
+    motion.addEventListener("change", start);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener("change", start);
+    };
+  }, [words]);
+  return <span className="hero-typing-slot" data-typing={isTyping} ref={slotRef}><span className="hero-typing-word" ref={wordRef}>{word}</span><span className="hero-typing-caret" /></span>;
+}
+
+function ChakraPage() {
+  const steps = [
+    { id: "configure", mark: "companies", label: "01 / Configure", title: "Start with your role", description: "Turn your job description into an interview plan built around the skills that matter.", detail: "Define topics, seniority expectations, and evaluation criteria. Review the interview plan and adjust the rubric to match how your team hires." },
+    { id: "interview", mark: "experts", label: "02 / Interview", title: "Go beyond the résumé", description: "Adaptive AI conversations explore what candidates know and how they think.", detail: "Chakra asks follow-up questions in real time, probes for depth, and keeps the conversation focused on your rubric. Candidates can take the interview at a time that works for them." },
+    { id: "review", mark: "labs", label: "03 / Review", title: "Decide with evidence", description: "Review structured reports, transcript-backed insights, and integrity signals.", detail: "See concrete examples behind each evaluation, alongside flags for suspicious behavior. Chakra provides signals and recommendations; your team stays in control of hiring decisions." },
+  ];
+  return <>
+    <section className="home-hero hiring-hero chakra-hero" aria-labelledby="hero-heading">
+      <div className="home-hero-inner">
+        <p className="eyebrow chakra-hero-label">Chakra</p>
+        <div className="home-hero-top">
+          <h1 className="home-hero-heading" id="hero-heading" data-typewriter aria-label="AI interviews that reveal real potential, deeper thinking, and what matters"><span aria-hidden="true">AI interviews that reveal<br /><HeroTypingWord words={CHAKRA_TYPING_WORDS} /></span></h1>
+          <div className="home-hero-supporting">
+            <p>Get to know the person behind the application. Chakra runs adaptive AI interviews and delivers evidence your hiring team can act on.</p>
+            <a className="button chakra-primary-cta" href={`${HACKERRANK}/work/free-trial`}>Try for free</a>
+          </div>
+        </div>
+        <div className="chakra-hero-artwork">
+          <Suspense fallback={<img src="/assets/chakra-glass-panels.png" alt="" width="1704" height="923" />}><GlassWall /></Suspense>
+        </div>
+      </div>
+    </section>
+    <section className="chakra-demo-layout page-width" id="chakra-trials" aria-labelledby="chakra-demo-heading">
+      <div className="chakra-demo-intro"><p className="eyebrow">Experience Chakra</p><h2 id="chakra-demo-heading">See the conversation.<br />Discover the potential.</h2></div>
+      <div className="chakra-demo-facts">
+        <dl><div><dt>Trial roles</dt><dd>{latestRoles.length}</dd></div><div><dt>Setup time</dt><dd>Minutes</dd></div><div><dt>Hiring decisions</dt><dd>Your team</dd></div></dl>
+        <p>Try an interview from the candidate’s side. Explore how Chakra asks follow-up questions and turns a conversation into evidence for your team.</p>
+      </div>
+      <div className="chakra-demo-media"><video src="/videos/chakra-demo.mp4" aria-label="See Chakra in action" autoPlay muted loop playsInline preload="auto" /></div>
+      <div className="chakra-demo-roles"><p className="eyebrow">Try an interview</p>{latestRoles.map(([role, team, label, href]) => <a href={href} key={role}><span><strong>{role}</strong><small>{team}</small></span><span className="chakra-demo-role-action">Try interview <ArrowUpRight aria-hidden="true" /></span></a>)}<a className="chakra-demo-all" href={CHAKRA}>Explore Chakra <ArrowUpRight aria-hidden="true" /></a></div>
+    </section>
+    <div className="chakra-details page-width">
+      {steps.map(step => <section className="chakra-detail" id={step.id} key={step.id} aria-labelledby={`${step.id}-heading`}>
+        <p className="eyebrow">{step.label}</p><div><h2 id={`${step.id}-heading`}>{step.title}</h2><p>{step.detail}</p></div>
+      </section>)}
+
+      <section className="chakra-editorial" aria-labelledby="chakra-trust-heading">
+        <div className="chakra-section-heading"><p className="eyebrow">Built for your hiring team</p><h2 id="chakra-trust-heading">More depth.<br />More context.</h2></div>
+        <div className="chakra-feature-grid">
+          {[ ["Conversations that adapt", "Follow-up questions explore the reasoning behind an answer."], ["Your rubric, throughout", "Keep interviews focused on the skills and expectations you define."], ["Integrity in context", "Review suspicious activity alongside the candidate’s performance."], ["Evidence you can inspect", "Trace evaluations back to transcripts and concrete examples."] ].map(([title, copy], i) => <article key={title}><span className="eyebrow">0{i + 1}</span><h3>{title}</h3><p>{copy}</p></article>)}
+        </div>
+      </section>
+
+      <section className="chakra-editorial" aria-labelledby="chakra-faq-heading">
+        <div className="chakra-section-heading"><p className="eyebrow">A few things to know</p><h2 id="chakra-faq-heading">Your questions,<br />answered.</h2></div>
+        <div className="chakra-faq">{[
+          ["Can we tailor the interview?", "Yes. Set skills, topics, seniority, and evaluation criteria for each role."],
+          ["Which teams can use Chakra?", "Configure interviews for Engineering, Product, Sales, Support, and other roles."],
+          ["Does it connect to our ATS?", "ATS integrations are supported. Ask the team about availability for your specific system."],
+          ["Who makes the hiring decision?", "Your team does. Chakra provides evidence and recommendations to support your review."],
+          ["When can candidates interview?", "Candidates can complete interviews at a time that suits them."]
+        ].map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
+      </section>
+      <section className="chakra-editorial chakra-closing"><p className="eyebrow">Chakra by HackerRank</p><div><h2>Meet your next hire.<br />Start with a conversation.</h2><a className="home-hero-supporting-link" href={CONTACT}>Request a demo <ArrowUpRight aria-hidden="true" /></a><a className="chakra-contact" href="mailto:chakra-support@hackerrank.com">Talk to the Chakra team</a></div></section>
+    </div>
+  </>;
+}
+
+function Hero({ hiring = false }) {
+  const paths = hiring ? [
+    { mark: "companies", eyebrow: "Chakra", title: "Pre-screen with AI", description: "Explore candidate potential through adaptive AI interviews, with evidence your team can review", href: "/hiring/chakra" },
+    { mark: "experts", eyebrow: "Screen", title: "Assess real-world skills", description: "Evaluate technical ability with role-based assessments and real-world coding challenges", href: `${HACKERRANK}/products/screen` },
+    { mark: "labs", eyebrow: "Interview", title: "Go deeper, together", description: "Meet candidates in a collaborative technical interview and understand how they solve problems", href: `${HACKERRANK}/products/interview` },
+  ] : [
+    { mark: "enterprises", eyebrow: "Practice", title: "Build your skills", description: "Practice coding and prepare for your next opportunity", href: WORK },
+    { mark: "companies", eyebrow: "Hiring", title: "Hire with confidence", description: "Discover talent through Chakra prescreening, assessments, and interviews", href: "/hiring" },
+    { mark: "experts", eyebrow: "Upskilling", title: "Grow your team", description: "Develop the skills your business needs next", href: `${HACKERRANK}/products/skillup` },
+    { mark: "labs", eyebrow: "Human Data", title: "Advance your AI", description: "Explore expert human data for AI training and evaluation", href: `${HACKERRANK}/astra` },
   ];
 
 
   return (
-    <section className="home-hero" aria-labelledby="hero-heading">
+    <section className={`home-hero${hiring ? " hiring-hero" : ""}`} aria-labelledby="hero-heading">
       <div className="home-hero-inner">
         <div className="home-hero-top">
-          <h1 className="home-hero-heading" id="hero-heading">
-            HackerRank helps you hire and grow the people building what’s next.
-          </h1>
+          {hiring ? <h1 className="home-hero-heading" id="hero-heading">Hire with confidence.<br />At every step.</h1> : <h1 className="home-hero-heading" id="hero-heading" data-typewriter aria-label="Hire, upskill, and become the next generation developer">
+            <span aria-hidden="true"><HeroTypingWord /> the next<br />generation developer</span>
+          </h1>}
           <div className="home-hero-supporting">
             <p>
-              Discover developer potential, assess real skills, and help your
-              teams thrive as software development evolves with AI.
+              {hiring ? "From AI prescreening to skills assessments and technical interviews, find the right talent with Chakra, Screen, and Interview." : "Discover developer potential, assess real skills, and help your teams thrive as software development evolves with AI."}
             </p>
             <a
               className="home-hero-supporting-link"
               href={CONTACT}
             >
-              Request a demo <ArrowUpRight aria-hidden="true" />
+              {hiring ? "Request a demo" : "Learn more"} <ArrowUpRight aria-hidden="true" />
             </a>
           </div>
         </div>
-        <nav className="home-hero-grid" aria-label="Choose your path">
+        <nav className="home-hero-grid" aria-label={hiring ? "Hiring products" : "Choose your path"}>
           {paths.map(({ mark, eyebrow, title, description, href }) => (
             <a className="home-hero-card" href={href} key={title}>
               <span className="home-hero-card-eyebrow">
@@ -1047,16 +1184,11 @@ function ExpertsSection() {
   const [rolePage, setRolePage] = useState(0);
   const [rolesPaused, setRolesPaused] = useState(false);
 
-  const sendVideoCommand = (method, value) => {
-    videoRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: "command", func: method, args: value === undefined ? [] : [value] }),
-      "https://www.youtube.com",
-    );
-  };
-
   const togglePlayback = () => {
-    sendVideoCommand(videoPlaying ? "pauseVideo" : "playVideo");
-    setVideoPlaying((playing) => !playing);
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) void video.play().catch(() => setVideoPlaying(false));
+    else video.pause();
   };
 
   // The roles group advances on its own; the progress bars double as its timer.
@@ -1073,8 +1205,7 @@ function ExpertsSection() {
 
   const toggleMute = () => {
     const nextMuted = !videoMuted;
-    sendVideoCommand(nextMuted ? "mute" : "unMute");
-    if (!nextMuted) sendVideoCommand("setVolume", 100);
+    if (videoRef.current) videoRef.current.muted = nextMuted;
     setVideoMuted(nextMuted);
   };
 
@@ -1107,12 +1238,13 @@ function ExpertsSection() {
 
         <div className="experts-row experts-showcase-row">
           <div className="experts-video">
-            <iframe
+            <video
               ref={videoRef}
-              src="https://www.youtube.com/embed/96pc5eEltTU?enablejsapi=1&autoplay=1&mute=1&loop=1&playlist=96pc5eEltTU&controls=0&playsinline=1&rel=0"
-              title="Meet Chakra, the AI interviewer from HackerRank"
-              allow="autoplay; fullscreen; picture-in-picture"
-              loading="lazy"
+              src="/videos/chakra-demo.mp4"
+              aria-label="Meet Chakra, the AI interviewer from HackerRank"
+              autoPlay muted={videoMuted} loop playsInline preload="metadata"
+              onPlay={() => setVideoPlaying(true)}
+              onPause={() => setVideoPlaying(false)}
             />
             <div className="experts-video-controls" aria-label="Video controls">
               <button
@@ -1178,7 +1310,7 @@ function ExpertsSection() {
                 </li>
               ))}
             </ul>
-            <a className="quiet-link latest-roles-more" href={`${CHAKRA}/#try-chakra`}>
+            <a className="quiet-link latest-roles-more" href={CHAKRA}>
               Explore Chakra <span aria-hidden="true"><ArrowUpRight aria-hidden="true" /></span>
             </a>
           </div>
@@ -1413,16 +1545,18 @@ function Footer() {
     "Return to the green HackerRank logo",
   ][logoStage];
   const columns = [
-    ["Products", [["Chakra", CHAKRA], ["Screen", "/products/screen"], ["Interview", "/products/interview"], ["SkillUp", "/products/skillup"], ["Engage", "/products/engage"]]],
-    ["Developers", [["Join the community", WORK], ["Role guides", "/roles-directory/"], ...HEADER_ACTIONS.map(({ label, href }) => [label, href]), ["Support", "https://support.hackerrank.com"]]],
-    ["Resources", [["Blog", "/blog/"], ["Customer stories", "/customers/"], ["Skills report", "/reports/developer-skills-report-2025"], ["Chakra questions", `${CHAKRA}/#faqs`]]],
-    ["Get started", [["Request a demo", CONTACT], ["Free trial", "/work/free-trial"], ["Privacy", "/about-us/privacy"], ["Terms", "/terms-of-service/"]]],
+    ["Products", [["Chakra", "/hiring/chakra"], ["Screen", "/products/screen"], ["Interview", "/products/interview"]]],
+    ["Features", [["Certified Assessments", "/features/certified-assessments/"], ["Plagiarism Detection", "/features/plagiarism-detection/"], ["Real-World Questions", "/features/real-world-questions/"], ["Integrations", "/integrations/"], ["AI Add-on", "/features/hiring/ai-add-on"]]],
+    ["What We Do", [["Set Up Your Skills Strategy", "/solutions/skills-strategy/"], ["Showcase Your Tech Brand", "/solutions/talent-brand/"], ["Optimize Your Hiring Process", "/solutions/optimize-hiring/"], ["Mobilize Your Internal Talent", "/solutions/internal-mobility/"], ["AI Data Services", "/astra"]]],
+    ["Use Cases", [["Remote Hiring", "/solutions/remote-hiring/"], ["University Hiring", "/solutions/university-hiring/"]]],
+    ["Learn", [["Blog", "/blog/"], ["Roles Directory", "/roles-directory/"], ["Customer Stories", "/customers/"], ["Developer Skills Report", "/reports/developer-skills-report-2025"]]],
+    ["Product Help", [["What's New", "/whats-new/"], ["Partners", "/partners/"], ["Support", "https://support.hackerrank.com"]]],
   ];
   const socialLinks = [
     ["Chakra support", "mailto:chakra-support@hackerrank.com", () => <BrandGlyph icon={faEnvelope} />],
-    ["HackerRank resources", `${HACKERRANK}/blog/`, () => <ArrowUpRight />],
-    ["Developer community", WORK, () => <ChevronRight />],
-    ["Watch Chakra", "https://www.youtube.com/watch?v=96pc5eEltTU", () => <BrandGlyph icon={faYoutube} />],
+    ["HackerRank on YouTube", "https://www.youtube.com/@hackerrankofficial", () => <BrandGlyph icon={faYoutube} />],
+    ["HackerRank on LinkedIn", "https://www.linkedin.com/company/hackerrank/", () => <BrandGlyph icon={faLinkedinIn} />],
+    ["HackerRank on Instagram", "https://www.instagram.com/hackerrank/", () => <BrandGlyph icon={faInstagram} />],
   ];
 
   return (
@@ -1433,7 +1567,7 @@ function Footer() {
           <p className="footer-invitation">
             Developer potential{" "}
             <br />
-            for what comes next
+            in the age of AI
           </p>
         </div>
         <div className="footer-columns">
@@ -1444,7 +1578,7 @@ function Footer() {
                 {links.map(([text, href]) => (
                   <li key={text}>
                     <a
-                      href={href.startsWith("http") ? href : `${HACKERRANK}${href}`}
+                      href={href.startsWith("/hiring/") || href.startsWith("http") ? href : `${HACKERRANK}${href}`}
                     >
                       {text}
                     </a>
@@ -1492,15 +1626,8 @@ function Footer() {
             }
           }}
         >
-          {/* Inlined rather than masked like .logo-mark: a CSS mask can only
-              fill a shape, and this one needs a stroke as well as a fill.
-              The viewBox is the artwork's measured bounds, not the file's
-              nominal 33x24 - the source carries ~0.41 units of dead space on
-              the right and ~0.60 below, which would stop the mark short of the
-              grid's right edge. Trimmed, the shapes span the box exactly and
-              line up with the columns above; the stroke's outer half is given
-              room by the frame instead. */}
-          <svg className="footer-wordmark-mark" viewBox="0 0 32.5859 23.3958" aria-hidden="true">
+          {/* Fit the supplied logo's visible bounds to the full footer grid. */}
+          <svg className="footer-wordmark-mark" viewBox="0 0 31.8617 20" aria-hidden="true">
             <defs>
               <linearGradient id="footer-brand-gradient" x1="0" y1="0" x2="32.5859" y2="23.3958" gradientUnits="userSpaceOnUse">
                 <stop className="brand-gradient-light" />
@@ -1568,7 +1695,7 @@ function CustomCursor() {
       oscillator.frequency.setValueAtTime(hover ? 1050 : 680, now);
       oscillator.frequency.exponentialRampToValueAtTime(hover ? 740 : 340, now + duration);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(hover ? 0.012 : 0.024, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(hover ? 0.024 : 0.048, now + 0.003);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       oscillator.connect(gain).connect(audioContext.destination);
       oscillator.start(now);
@@ -1682,7 +1809,7 @@ function CustomCursor() {
         oscillator.frequency.setValueAtTime(720, now);
         oscillator.frequency.exponentialRampToValueAtTime(420, now + 0.018);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.018, now + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.036, now + 0.002);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
         oscillator.connect(gain).connect(audioContext.destination);
         oscillator.start(now);
@@ -1754,6 +1881,13 @@ function CustomCursor() {
 }
 
 export default function App() {
+  const path = window.location.pathname.replace(/\/$/, "");
+  const hiring = path === "/hiring";
+  const chakra = path === "/hiring/chakra";
+  useEffect(() => {
+    if (hiring) document.title = "Hiring — Chakra, Screen & Interview | HackerRank";
+    if (chakra) document.title = "Chakra — AI Prescreening | HackerRank";
+  }, [hiring, chakra]);
   return (
     <>
       <SmoothScroll />
@@ -1764,15 +1898,10 @@ export default function App() {
         Skip to content
       </a>
       <div id="top" />
-      <Header />
+      <Header chakra={chakra} />
       <FontSwitcher />
       <main id="main">
-        <Hero />
-        <ExpertsSection />
-        <ResearchSection />
-        <EnterpriseSection />
-        <BlogSection />
-        <PressSection />
+        {chakra ? <ChakraPage /> : <Hero hiring={hiring} />}
       </main>
       <Footer />
     </>
