@@ -4964,13 +4964,33 @@ h3.eyebrow {
 
 .chakra-hero-label { margin-bottom: 24px; color: var(--muted); }
 
+.chakra-hero-lines { display: block; }
+.chakra-hero-lines > span { display: block; width: fit-content; }
+
 @media (min-width: 901px) {
   .chakra-hero .home-hero-top { align-items: stretch; }
   .chakra-hero .home-hero-heading { margin: 0; align-self: stretch; }
+  /* Align visible letter edges, then let both columns share the same height. */
+  .chakra-hero-lines {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.3em;
+    height: 100%;
+  }
+  .chakra-hero-lines > span,
+  .chakra-hero .home-hero-supporting > p {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
   .chakra-hero .home-hero-supporting {
     margin-top: 0;
     align-self: stretch;
     justify-content: space-between;
+    gap: 20px;
+  }
+  @supports (text-box-trim: trim-both) {
+    .chakra-hero-lines .hero-typing-caret { bottom: 0; }
   }
 }
 

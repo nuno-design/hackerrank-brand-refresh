@@ -1055,7 +1055,7 @@ function ChakraPage() {
       <div className="home-hero-inner">
         <p className="eyebrow chakra-hero-label">Chakra</p>
         <div className="home-hero-top">
-          <h1 className="home-hero-heading" id="hero-heading" data-typewriter aria-label="AI interviews that reveal real potential, deeper thinking, and what matters"><span aria-hidden="true">AI interviews that reveal<br /><HeroTypingWord words={CHAKRA_TYPING_WORDS} /></span></h1>
+          <h1 className="home-hero-heading" id="hero-heading" data-typewriter aria-label="AI interviews that reveal real potential, deeper thinking, and what matters"><span className="chakra-hero-lines" aria-hidden="true"><span>AI interviews that reveal</span><HeroTypingWord words={CHAKRA_TYPING_WORDS} /></span></h1>
           <div className="home-hero-supporting">
             <p>Get to know the person behind the application. Chakra runs adaptive AI interviews and delivers evidence your hiring team can act on.</p>
             <a className="button chakra-primary-cta" href={`${HACKERRANK}/work/free-trial`}>Try for free</a>

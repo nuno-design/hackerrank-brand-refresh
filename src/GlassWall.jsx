@@ -13,7 +13,7 @@ export default function GlassWall() {
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMapping = THREE.NoToneMapping;
     renderer.toneMappingExposure = 1;
     host.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
@@ -33,29 +33,48 @@ export default function GlassWall() {
     pmrem.dispose(); softboxGeometry.dispose(); softboxMaterial.dispose();
 
     const ring = new THREE.Group(); ring.rotation.y = 0.15; scene.add(ring);
-    const panelWidth = 1.78, panelHeight = 5.5, radius = 7.3, count = 22;
+    const panelWidth = 2.12, panelHeight = 5.5, radius = 7.3, count = 18;
     const geometry = new RoundedBoxGeometry(panelWidth, panelHeight, 0.16, 5, 0.045);
     // Alpha layering makes the panels behind each pane visible. A single
     // transmission pass would omit other glass panes from the refraction buffer.
-    const face = new THREE.MeshPhysicalMaterial({
-      color: '#53d78f', transparent: true, opacity: 0.18, depthWrite: false,
-      roughness: 0.075, metalness: 0, ior: 1.5,
-      clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.8,
-      side: THREE.DoubleSide,
+    const face = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { tint: { value: new THREE.Color('#00b751') }, density: {value: 0.16} },
+      vertexShader: `varying vec3 vNormal; varying vec3 vView;
+        void main(){vec4 p=modelViewMatrix*vec4(position,1.0);vView=-p.xyz;vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*p;}`,
+      fragmentShader: `varying vec3 vNormal; varying vec3 vView; uniform vec3 tint; uniform float density;
+        void main(){
+          vec3 n=normalize(vNormal);vec3 v=normalize(vView);if(!gl_FrontFacing)n=-n;
+          float fresnel=pow(1.0-abs(dot(n,v)),3.0);
+          vec3 r=reflect(-v,n);
+          float softbox=pow(max(0.0,dot(r,normalize(vec3(-0.6,0.8,1.0)))),28.0);
+          float strip=pow(max(0.0,dot(r,normalize(vec3(0.85,0.15,1.0)))),100.0);
+          float shine=clamp(softbox*0.8+strip*0.9,0.0,1.0);
+          vec3 color=mix(tint,vec3(1.0),shine);
+          gl_FragColor=vec4(color,clamp(density+fresnel*0.48+shine*0.55,0.0,0.85));
+          #include <colorspace_fragment>
+        }`,
     });
     const edge = new THREE.MeshPhysicalMaterial({
-      color: '#008f40', transparent: true, opacity: 0.73, depthWrite: false,
+      color: '#008f40', transparent: true, opacity: 0.95, depthWrite: false,
       roughness: 0.12, metalness: 0.08, clearcoat: 1, envMapIntensity: 1.25,
     });
+    const railVertical = new RoundedBoxGeometry(0.032, panelHeight - 0.05, 0.17, 2, 0.012);
+    const railHorizontal = new RoundedBoxGeometry(panelWidth - 0.05, 0.032, 0.17, 2, 0.012);
+    const railMaterial = new THREE.MeshPhysicalMaterial({ color: '#009e48', metalness: 0.65, roughness: 0.13, clearcoat: 1, envMapIntensity: 1.3, transparent:true, opacity:0.75 });
     const panels = [];
     for (let i=0; i<count; i++) {
       const angle = i/count*Math.PI*2;
       const panel = new THREE.Mesh(geometry, [edge,edge,edge,edge,face,face]);
       panel.position.set(Math.sin(angle)*radius, panelHeight/2+0.025, Math.cos(angle)*radius);
       panel.rotation.y = angle; ring.add(panel); panels.push(panel);
+      for (const sign of [-1,1]) {
+        const v = new THREE.Mesh(railVertical,railMaterial);v.position.x=sign*(panelWidth/2-0.02);panel.add(v);
+        const h = new THREE.Mesh(railHorizontal,railMaterial);h.position.y=sign*(panelHeight/2-0.02);panel.add(h);
+      }
     }
     const floorGeometry = new THREE.PlaneGeometry(200,200);
-    const floorMaterial = new THREE.MeshBasicMaterial({color:'#f1f1ef'});
+    const floorMaterial = new THREE.MeshBasicMaterial({color:'#f1f1ef',toneMapped:false});
     const floor = new THREE.Mesh(floorGeometry,floorMaterial); floor.rotation.x=-Math.PI/2; scene.add(floor);
     scene.add(new THREE.HemisphereLight(0xffffff,0x719a80,1.4));
     const key=new THREE.DirectionalLight(0xffffff,2.2); key.position.set(-6,10,5); scene.add(key);
@@ -81,7 +100,7 @@ export default function GlassWall() {
       });
     }
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    let raf=0,previous=0,visible=false,disposed=false;
+    let raf=0,previous=0,visible=false;
     const draw=()=>{projectShadows();renderer.render(scene,camera);};
     const tick=time=>{
       if(previous && !pauseRef.current)ring.rotation.y+=Math.min((time-previous)/1000,0.05)*0.035;
@@ -90,16 +109,16 @@ export default function GlassWall() {
     const playback=()=>{cancelAnimationFrame(raf);previous=0;if(visible&&!document.hidden&&!motion.matches)raf=requestAnimationFrame(tick);else draw();};
     const resize=()=>{
       const {width,height}=host.getBoundingClientRect(); if(!width||!height)return;
-      const halfHeight=width<680?5.6:4.5;
+      const halfHeight=width<680?4.6:3.9;
       camera.left=-halfHeight*width/height;camera.right=-camera.left;camera.top=halfHeight;camera.bottom=-halfHeight;
       // Offset the cylinder so the near arc sweeps across the frame like the reference.
-      camera.position.set(11,8.5,18);camera.lookAt(width<680?3.2:4.2,2.2,0);
+      camera.position.set(2,8.5,18);camera.lookAt(-5.2,2.2,0);
       camera.updateProjectionMatrix();renderer.setSize(width,height);draw();
     };
     const theme=()=>{
       const dark=document.documentElement.dataset.theme==='dark';
       floorMaterial.color.set(dark?'#0c0e13':'#f1f1ef');scene.background=floorMaterial.color.clone();
-      face.opacity=dark?0.25:0.18;shadowMaterial.uniforms.strength.value=dark?0.06:0.15;draw();
+      face.uniforms.density.value=dark?0.22:0.16;shadowMaterial.uniforms.strength.value=dark?0.06:0.15;draw();
     };
     const observer=new ResizeObserver(resize);observer.observe(host);
     const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playback();});intersection.observe(host);
@@ -108,10 +127,10 @@ export default function GlassWall() {
     const contextLost=e=>{e.preventDefault();cancelAnimationFrame(raf);setReady(false);};renderer.domElement.addEventListener('webglcontextlost',contextLost);
     resize();theme();setReady(true);
     return()=>{
-      disposed=true;cancelAnimationFrame(raf);observer.disconnect();intersection.disconnect();themeObserver.disconnect();
+      cancelAnimationFrame(raf);observer.disconnect();intersection.disconnect();themeObserver.disconnect();
       motion.removeEventListener('change',playback);document.removeEventListener('visibilitychange',playback);
       renderer.domElement.removeEventListener('webglcontextlost',contextLost);
-      geometry.dispose();face.dispose();edge.dispose();floorGeometry.dispose();floorMaterial.dispose();
+      geometry.dispose();railVertical.dispose();railHorizontal.dispose();railMaterial.dispose();face.dispose();edge.dispose();floorGeometry.dispose();floorMaterial.dispose();
       shadows.forEach(s=>s.geometry.dispose());shadowMaterial.dispose();environment.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
     };
   },[]);
