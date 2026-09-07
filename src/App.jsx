@@ -1069,7 +1069,11 @@ function ChakraPage() {
     <section className="chakra-demo-layout page-width" id="chakra-trials" aria-labelledby="chakra-demo-heading">
       <div className="chakra-demo-intro"><p className="eyebrow">Experience Chakra</p><h2 id="chakra-demo-heading">See the conversation.<br />Discover the potential.</h2></div>
       <div className="chakra-demo-facts">
-        <dl><div><dt>Trial roles</dt><dd>{latestRoles.length}</dd></div><div><dt>Setup time</dt><dd>Minutes</dd></div><div><dt>Hiring decisions</dt><dd>Your team</dd></div></dl>
+        <dl>
+          <div><dt>Roles to explore</dt><dd>{latestRoles.length}</dd></div>
+          <div><dt>Interview availability</dt><dd>24/7</dd></div>
+          <div><dt>Report turnaround</dt><dd>Instant</dd></div>
+        </dl>
         <p>Try an interview from the candidate’s side. Explore how Chakra asks follow-up questions and turns a conversation into evidence for your team.</p>
       </div>
       <div className="chakra-demo-media"><video src="/videos/chakra-demo.mp4" aria-label="See Chakra in action" autoPlay muted loop playsInline preload="auto" /></div>

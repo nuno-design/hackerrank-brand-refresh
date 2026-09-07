@@ -1,5 +1,7 @@
 # Content adaptation — September 6, 2026
 
+Trial metrics update — September 7, 2026: the Chakra trial section shows the number of linked roles, interview availability (24/7, based on candidates taking interviews at their own time), and instant report turnaround, as described at https://www.chakra.sh/. Interview duration is not published, so availability replaces that proposed metric. No unverified interview-volume, time-saved, or shortlist-speed claims are added.
+
 Copy is condensed and rewritten for the existing design, not reproduced wholesale.
 
 | Existing section | Content now | Source |
