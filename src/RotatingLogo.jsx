@@ -68,9 +68,10 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
       mercorPaths[1],
     ];
     const source = `<svg xmlns="http://www.w3.org/2000/svg">${outlines.map((d) => `<path d="${d}"/>`).join("")}</svg>`;
+    const logoDepth = 5;
     const geometries = new SVGLoader().parse(source).paths.map((path, index) => {
       const geometry = new ExtrudeGeometry(SVGLoader.createShapes(path), {
-        depth: 2.8, bevelEnabled: true, bevelThickness: 0.08,
+        depth: logoDepth, bevelEnabled: true, bevelThickness: 0.08,
         bevelSize: 0.06, bevelSegments: 4, curveSegments: 32, steps: 1,
       });
     const capNormals = geometry.attributes.normal.array.slice();
@@ -91,7 +92,7 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
       }
       normals.needsUpdate = true;
       const mesh = new Mesh(geometry, [faces[index], edges[index]]);
-      mesh.position.set(-31.8617 / 2, 20 / 2, -1.4);
+      mesh.position.set(-31.8617 / 2, 20 / 2, -logoDepth / 2);
       mesh.scale.y = -1;
       logo.add(mesh);
       return geometry;
@@ -124,8 +125,8 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
 
     function updateTheme() {
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--primary-cta").trim();
-      const dark = document.documentElement.dataset.theme === "dark";
-      const colors = [new Color(dark ? "#f1f2f4" : "#101217"), new Color(accent)];
+      const ink = getComputedStyle(document.documentElement).color;
+      const colors = [new Color(ink), new Color(accent)];
       colors.forEach((color, index) => {
         faces[index].color.copy(color);
         edges[index].color.copy(color).multiplyScalar(0.7);
@@ -238,7 +239,7 @@ export default function RotatingLogo({ returning, onReturnComplete }) {
     const sizeObserver = new ResizeObserver(resize);
     sizeObserver.observe(host);
     const themeObserver = new MutationObserver(updateTheme);
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
     reducedMotion.addEventListener("change", updatePlayback);
     document.addEventListener("visibilitychange", updatePlayback);
 

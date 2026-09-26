@@ -103,6 +103,22 @@ export default function LivingMosaic() {
   return (
     <g className="living-mosaic" clipPath="url(#footer-professions-clip)" stroke="none">
       <defs>
+        <filter id="mosaic-olive-duotone" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues="0.09 0.42 0.737255" />
+            <feFuncG type="table" tableValues="0.12 0.59 1" />
+            <feFuncB type="table" tableValues="0.06 0.13 0.313725" />
+          </feComponentTransfer>
+        </filter>
+        <filter id="mosaic-dark-duotone" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues="0.047 0.20 0.78" />
+            <feFuncG type="table" tableValues="0.055 0.65 1.0" />
+            <feFuncB type="table" tableValues="0.075 0.32 0.83" />
+          </feComponentTransfer>
+        </filter>
         <filter id="mosaic-mercor-duotone" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
           <feColorMatrix type="saturate" values="0" />
           {/* Deep-green shadows, HackerRank green midtones, pale highlights. */}

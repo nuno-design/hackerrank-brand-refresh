@@ -1,138 +1,193 @@
-import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { createRenderer } from './transmission/renderer';
+import { ChakraLoadingMark } from './ChakraEntrance';
+const WebGLFallback = lazy(() => import('./GlassWallWebGL'));
 
-export default function GlassWall() {
-  const hostRef = useRef(null);
-  const pauseRef = useRef(false);
-  const [paused, setPaused] = useState(false);
+export default function GlassWall({ onReveal }) {
+  const canvasRef = useRef(null);
+  const stageRef = useRef(null);
+  const curtainRef = useRef(null);
+  const rendererRef = useRef(null);
+  const revealRef = useRef(onReveal);
+  revealRef.current = onReveal;
   const [ready, setReady] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const [entering, setEntering] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  useLayoutEffect(() => {
+    // Release the fixed-stage dimensions only after its final layout is active.
+    // Clearing them earlier briefly expands the sculpture back to the viewport.
+    if (!entering && stageRef.current) gsap.set(stageRef.current, {clearProps: 'top,left,width,height'});
+  }, [entering]);
+
+  useLayoutEffect(() => {
+    if (!entering) return;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    const previousGutter = root.style.scrollbarGutter;
+    root.style.scrollbarGutter = 'stable';
+    root.style.overflow = 'hidden';
+    root.dataset.chakraScrollLocked = 'true';
+    window.dispatchEvent(new Event('chakra-scroll-lock'));
+    const blockScroll = event => {
+      if (event.type === 'keydown' && !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) return;
+      // Keep the visible skip button keyboard-operable.
+      if (event.type === 'keydown' && event.key === ' ' && event.target.closest?.('button')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    const options = {capture: true, passive: false};
+    window.addEventListener('wheel', blockScroll, options);
+    window.addEventListener('touchmove', blockScroll, options);
+    window.addEventListener('keydown', blockScroll, options);
+    return () => {
+      window.removeEventListener('wheel', blockScroll, true);
+      window.removeEventListener('touchmove', blockScroll, true);
+      window.removeEventListener('keydown', blockScroll, true);
+      root.style.overflow = previousOverflow;
+      root.style.scrollbarGutter = previousGutter;
+      delete root.dataset.chakraScrollLocked;
+      window.dispatchEvent(new Event('chakra-scroll-lock'));
+    };
+  }, [entering]);
+
   useEffect(() => {
-    const host = hostRef.current;
+    let active = true, timeline, revealed = false, completed = false, audioNeedsGesture = false;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const shouldEnter = !motion.matches;
+    const openingSound = shouldEnter ? new Audio('/audio/chakra-opening-warm-bloom.wav') : null;
+    if (openingSound) { openingSound.preload = 'auto'; openingSound.volume = .7; openingSound.muted = false; }
+    let audioPending = false;
+    const playOpening = (gesture = false) => {
+      if (!active || !openingSound || completed || audioPending) return;
+      if (!timeline && !gesture) return;
+      // A click during GPU setup must count too. Prime this same media element
+      // silently within that gesture, then start it at the visual origin.
+      const priming = !timeline;
+      if (!priming && !openingSound.paused && !audioNeedsGesture) return;
+      audioPending = true;
+      openingSound.volume = priming ? 0 : .7;
+      openingSound.currentTime = timeline ? Math.min(timeline.time(), 5.1) : 0;
+      void openingSound.play().then(() => {
+        audioNeedsGesture = false;
+        if (!active || completed) { openingSound.pause(); return; }
+        if (!timeline) {
+          openingSound.pause();
+          openingSound.currentTime = 0;
+        } else {
+          // Loading can finish after the visual timeline has already started.
+          openingSound.currentTime = Math.min(timeline.time(), 5.1);
+        }
+        openingSound.volume = .7;
+      }).catch(error => {
+        audioNeedsGesture = error.name === 'NotAllowedError';
+      }).finally(() => { audioPending = false; });
+    };
+    const resumeSound = event => {
+      if (event.type === 'keydown' && ['Escape', 'Tab'].includes(event.key)) return;
+      playOpening(true);
+    };
+    const retryReady = () => { if (!audioNeedsGesture) playOpening(); };
+    const retryVisible = () => { if (!document.hidden) playOpening(); };
+    // Capture before page interaction handlers can consume the event.
+    window.addEventListener('pointerdown', resumeSound, true);
+    window.addEventListener('click', resumeSound, true);
+    window.addEventListener('keydown', resumeSound, true);
+    document.addEventListener('visibilitychange', retryVisible);
+    openingSound?.addEventListener('canplay', retryReady);
+    openingSound?.load();
+    const reveal = () => {
+      if (!active || revealed) return;
+      revealed = true;
+      revealRef.current?.();
+    };
+    const finish = (naturalCompletion = false) => {
+      if (!active) return;
+      completed = true;
+      if (naturalCompletion !== true && openingSound) { openingSound.pause(); openingSound.currentTime = 0; }
+      clearTimeout(watchdog);
+      timeline?.kill();
+      rendererRef.current?.setEntrance(1);
+      rendererRef.current?.setPlacement(1);
+      reveal();
+      setEntering(false);
+    };
+    const escape = event => { if (['Escape', 'Tab'].includes(event.key)) finish(); };
+    const reduce = () => { if (motion.matches) finish(); };
+    const resize = () => { if (!completed) finish(); };
+    window.addEventListener('keydown', escape);
+    window.addEventListener('resize', resize);
+    motion.addEventListener('change', reduce);
+    // Never leave content hidden while waiting on a GPU or an unavailable device.
+    const watchdog = setTimeout(finish, 6500);
+    if (!shouldEnter) { reveal(); setEntering(false); }
     let renderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NoToneMapping;
-    renderer.toneMappingExposure = 1;
-    host.appendChild(renderer.domElement);
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-9, 9, 5, -5, 0.1, 100);
-    camera.position.set(10, 8, 18); camera.lookAt(3, 2.1, 0);
-
-    // Large photographic softboxes, rather than a room full of tiny reflections.
-    const studio = new THREE.Scene(); studio.background = new THREE.Color('#b7c4be');
-    const softboxGeometry = new THREE.PlaneGeometry(1, 1);
-    const softboxMaterial = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 5), side: THREE.DoubleSide });
-    for (const [x,y,z,w,h] of [[-8,8,6,4,14],[5,10,-4,10,5],[9,3,8,1.5,12]]) {
-      const box = new THREE.Mesh(softboxGeometry, softboxMaterial); box.position.set(x,y,z); box.scale.set(w,h,1); box.lookAt(0,2,0); studio.add(box);
-    }
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(studio, 0.025);
-    scene.environment = environment.texture;
-    pmrem.dispose(); softboxGeometry.dispose(); softboxMaterial.dispose();
-
-    const ring = new THREE.Group(); ring.rotation.y = 0.15; scene.add(ring);
-    const panelWidth = 2.12, panelHeight = 5.5, radius = 7.3, count = 18;
-    const geometry = new RoundedBoxGeometry(panelWidth, panelHeight, 0.16, 5, 0.045);
-    // Alpha layering makes the panels behind each pane visible. A single
-    // transmission pass would omit other glass panes from the refraction buffer.
-    const face = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { tint: { value: new THREE.Color('#00b751') }, density: {value: 0.16} },
-      vertexShader: `varying vec3 vNormal; varying vec3 vView;
-        void main(){vec4 p=modelViewMatrix*vec4(position,1.0);vView=-p.xyz;vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*p;}`,
-      fragmentShader: `varying vec3 vNormal; varying vec3 vView; uniform vec3 tint; uniform float density;
-        void main(){
-          vec3 n=normalize(vNormal);vec3 v=normalize(vView);if(!gl_FrontFacing)n=-n;
-          float fresnel=pow(1.0-abs(dot(n,v)),3.0);
-          vec3 r=reflect(-v,n);
-          float softbox=pow(max(0.0,dot(r,normalize(vec3(-0.6,0.8,1.0)))),28.0);
-          float strip=pow(max(0.0,dot(r,normalize(vec3(0.85,0.15,1.0)))),100.0);
-          float shine=clamp(softbox*0.8+strip*0.9,0.0,1.0);
-          vec3 color=mix(tint,vec3(1.0),shine);
-          gl_FragColor=vec4(color,clamp(density+fresnel*0.48+shine*0.55,0.0,0.85));
-          #include <colorspace_fragment>
-        }`,
-    });
-    const edge = new THREE.MeshPhysicalMaterial({
-      color: '#008f40', transparent: true, opacity: 0.95, depthWrite: false,
-      roughness: 0.12, metalness: 0.08, clearcoat: 1, envMapIntensity: 1.25,
-    });
-    const railVertical = new RoundedBoxGeometry(0.032, panelHeight - 0.05, 0.17, 2, 0.012);
-    const railHorizontal = new RoundedBoxGeometry(panelWidth - 0.05, 0.032, 0.17, 2, 0.012);
-    const railMaterial = new THREE.MeshPhysicalMaterial({ color: '#009e48', metalness: 0.65, roughness: 0.13, clearcoat: 1, envMapIntensity: 1.3, transparent:true, opacity:0.75 });
-    const panels = [];
-    for (let i=0; i<count; i++) {
-      const angle = i/count*Math.PI*2;
-      const panel = new THREE.Mesh(geometry, [edge,edge,edge,edge,face,face]);
-      panel.position.set(Math.sin(angle)*radius, panelHeight/2+0.025, Math.cos(angle)*radius);
-      panel.rotation.y = angle; ring.add(panel); panels.push(panel);
-      for (const sign of [-1,1]) {
-        const v = new THREE.Mesh(railVertical,railMaterial);v.position.x=sign*(panelWidth/2-0.02);panel.add(v);
-        const h = new THREE.Mesh(railHorizontal,railMaterial);h.position.y=sign*(panelHeight/2-0.02);panel.add(h);
-      }
-    }
-    const floorGeometry = new THREE.PlaneGeometry(200,200);
-    const floorMaterial = new THREE.MeshBasicMaterial({color:'#f1f1ef',toneMapped:false});
-    const floor = new THREE.Mesh(floorGeometry,floorMaterial); floor.rotation.x=-Math.PI/2; scene.add(floor);
-    scene.add(new THREE.HemisphereLight(0xffffff,0x719a80,1.4));
-    const key=new THREE.DirectionalLight(0xffffff,2.2); key.position.set(-6,10,5); scene.add(key);
-
-    // Project each pane onto the floor with one consistent light direction.
-    const shadowMaterial = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide,
-      uniforms:{ tint:{value:new THREE.Color('#00944b')}, strength:{value:0.15} },
-      vertexShader:'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-      fragmentShader:'varying vec2 vUv; uniform vec3 tint; uniform float strength; void main(){float edge=smoothstep(0.0,0.1,vUv.x)*smoothstep(0.0,0.1,1.0-vUv.x);float lengthFade=smoothstep(0.0,0.06,vUv.y)*(1.0-smoothstep(0.45,1.0,vUv.y));gl_FragColor=vec4(tint,edge*lengthFade*strength);}',
-    });
-    const shadows=panels.map(()=>{
-      const g=new THREE.PlaneGeometry(1,1); const mesh=new THREE.Mesh(g,shadowMaterial); mesh.frustumCulled=false; scene.add(mesh); return mesh;
-    });
-    const left=new THREE.Vector3(),right=new THREE.Vector3();
-    function projectShadows(){
-      ring.updateMatrixWorld(true);
-      panels.forEach((panel,i)=>{
-        left.set(-panelWidth/2,-panelHeight/2,0).applyMatrix4(panel.matrixWorld);
-        right.set(panelWidth/2,-panelHeight/2,0).applyMatrix4(panel.matrixWorld);
-        const p=shadows[i].geometry.attributes.position;
-        p.setXYZ(0,left.x+3.8,0.014,left.z-4.4); p.setXYZ(1,right.x+3.8,0.014,right.z-4.4);
-        p.setXYZ(2,left.x,0.014,left.z); p.setXYZ(3,right.x,0.014,right.z); p.needsUpdate=true;
+    if (!navigator.gpu) { setFallback(true); finish(); }
+    else {
+      renderer = createRenderer({
+        canvas: canvasRef.current,
+        entrance: shouldEnter,
+        onError: error => {
+          console.warn('WebGPU transmission unavailable; using glass fallback.', error);
+          if (active) { setFallback(true); finish(); }
+        },
       });
+      rendererRef.current = renderer;
+      renderer.ready.then(() => {
+        if (!active) return;
+        setReady(true);
+        clearTimeout(watchdog);
+        if (!shouldEnter || completed) { finish(); return; }
+        const stage = stageRef.current;
+        const target = stage.closest('.glass-wall').getBoundingClientRect();
+        const pose = {progress: 0, placement: 0, spinTime: 0};
+        gsap.set(stage, {top: 0, left: 0, width: stage.clientWidth, height: stage.clientHeight});
+        timeline = gsap.timeline({onComplete: () => finish(true)});
+        // Attempt on every entrance; blocked audio retries on a real gesture.
+        playOpening();
+        // Keep the loading mark opaque beneath the canvas during the handoff.
+        // Fading both layers at once creates a visible brightness dip.
+        timeline.to(pose, {spinTime: 1.45, duration: 1.45, ease: 'none', onUpdate: () => {
+            // Integrate a smooth speed ramp over the solid-to-outline fade.
+            // End at the glass renderer's opening speed for a continuous handoff.
+            const t = pose.spinTime;
+            const u = Math.max(0, Math.min(1, (t - .25) / .8));
+            const rotation = .35 * t + 1.45 * (.8 * (u ** 3 - .5 * u ** 4) + Math.max(0, t - 1.05));
+            gsap.set(curtainRef.current.querySelector('.chakra-loading-mark'), {rotation: -rotation * 180 / Math.PI});
+            renderer.setRotation(rotation);
+          }}, 0)
+          .to(curtainRef.current.querySelectorAll('.chakra-loading-mark i'), {backgroundColor: 'transparent', duration: .8, ease: 'power2.inOut'}, .25)
+          .fromTo(canvasRef.current, {opacity: 0}, {opacity: 1, duration: .3, ease: 'none'}, 1.15)
+          .set(curtainRef.current.querySelector('.chakra-loading-mark'), {opacity: 0}, 1.45)
+          .to(pose, {progress: 1, duration: 2.4, ease: 'none', onUpdate: () => renderer.setEntrance(pose.progress)}, 1.45)
+          // Briefly hold the completed form, then ease into its final position.
+          .call(reveal, [], 3.95)
+          .to(curtainRef.current, {opacity: 0, duration: .7, ease: 'power2.inOut'}, 3.95)
+          .to(stage, {top: target.top, left: target.left, width: target.width, height: target.height, duration: 1.15, ease: 'power2.out'}, 3.95)
+          .to(pose, {placement: 1, duration: 1.15, ease: 'power2.out', onUpdate: () => renderer.setPlacement(pose.placement)}, 3.95);
+      }).catch(() => { if (active) { setFallback(true); finish(); } });
     }
-    const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    let raf=0,previous=0,visible=false;
-    const draw=()=>{projectShadows();renderer.render(scene,camera);};
-    const tick=time=>{
-      if(previous && !pauseRef.current)ring.rotation.y+=Math.min((time-previous)/1000,0.05)*0.035;
-      previous=time;draw();raf=requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener('pointerdown', resumeSound, true);
+      window.removeEventListener('click', resumeSound, true);
+      window.removeEventListener('keydown', resumeSound, true);
+      document.removeEventListener('visibilitychange', retryVisible);
+      openingSound?.removeEventListener('canplay', retryReady);
+      active = false; timeline?.kill(); clearTimeout(watchdog);
+      if (openingSound) { openingSound.pause(); openingSound.removeAttribute('src'); openingSound.load(); }
+      window.removeEventListener('keydown', escape);
+      window.removeEventListener('resize', resize);
+      motion.removeEventListener('change', reduce);
+      rendererRef.current = null; renderer?.dispose();
     };
-    const playback=()=>{cancelAnimationFrame(raf);previous=0;if(visible&&!document.hidden&&!motion.matches)raf=requestAnimationFrame(tick);else draw();};
-    const resize=()=>{
-      const {width,height}=host.getBoundingClientRect(); if(!width||!height)return;
-      const halfHeight=width<680?4.6:3.9;
-      camera.left=-halfHeight*width/height;camera.right=-camera.left;camera.top=halfHeight;camera.bottom=-halfHeight;
-      // Offset the cylinder so the near arc sweeps across the frame like the reference.
-      camera.position.set(2,8.5,18);camera.lookAt(-5.2,2.2,0);
-      camera.updateProjectionMatrix();renderer.setSize(width,height);draw();
-    };
-    const theme=()=>{
-      const dark=document.documentElement.dataset.theme==='dark';
-      floorMaterial.color.set(dark?'#0c0e13':'#f1f1ef');scene.background=floorMaterial.color.clone();
-      face.uniforms.density.value=dark?0.22:0.16;shadowMaterial.uniforms.strength.value=dark?0.06:0.15;draw();
-    };
-    const observer=new ResizeObserver(resize);observer.observe(host);
-    const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playback();});intersection.observe(host);
-    const themeObserver=new MutationObserver(theme);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-    motion.addEventListener('change',playback);document.addEventListener('visibilitychange',playback);
-    const contextLost=e=>{e.preventDefault();cancelAnimationFrame(raf);setReady(false);};renderer.domElement.addEventListener('webglcontextlost',contextLost);
-    resize();theme();setReady(true);
-    return()=>{
-      cancelAnimationFrame(raf);observer.disconnect();intersection.disconnect();themeObserver.disconnect();
-      motion.removeEventListener('change',playback);document.removeEventListener('visibilitychange',playback);
-      renderer.domElement.removeEventListener('webglcontextlost',contextLost);
-      geometry.dispose();railVertical.dispose();railHorizontal.dispose();railMaterial.dispose();face.dispose();edge.dispose();floorGeometry.dispose();floorMaterial.dispose();
-      shadows.forEach(s=>s.geometry.dispose());shadowMaterial.dispose();environment.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
-    };
-  },[]);
-  return <div className="glass-wall"><div className="glass-wall-scene" style={{opacity:ready?1:0}} ref={hostRef} role="img" aria-label="A slowly rotating wall of polished emerald glass panels" />{ready&&<button type="button" aria-pressed={paused} onClick={()=>{pauseRef.current=!paused;setPaused(!paused);}}>{paused?'Play animation':'Pause animation'}</button>}</div>;
+  }, []);
+
+  if (fallback) return <Suspense fallback={<div className="glass-wall" />}><WebGLFallback /></Suspense>;
+  return <div className="glass-wall" data-renderer="webgpu-transmission" data-entering={entering}>
+    {entering && <>
+      <div className="chakra-route-curtain" ref={curtainRef} aria-hidden="true"><ChakraLoadingMark /></div>
+    </>}
+    <div className="glass-wall-scene" ref={stageRef}><canvas tabIndex={0} title="Drag left or right to rotate. Arrow keys also rotate." ref={canvasRef} style={{opacity: ready && !entering ? 1 : 0}} role="img" aria-label="Emerald glass panels. Drag horizontally or use arrow keys to rotate." /></div>
+  </div>;
 }

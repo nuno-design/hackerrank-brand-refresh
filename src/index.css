@@ -84,12 +84,12 @@
   font-family: var(--body-font);
   font-size: 14px;
   color: #1a1a1a;
-  background: #ffffff;
+  background: var(--paper);
   font-synthesis: none;
   font-weight: 400;
-  --paper: #ffffff;
+  --paper: #FBFBFB;
   --ink: #1a1a1a;
-  --primary-cta: #00B751;
+  --primary-cta: #00B950;
   --selection-bg: var(--primary-cta);
   /* Hover derived from the base, not specified: same hue, ~12% darker. */
   --primary-cta-hover: color-mix(in srgb, var(--primary-cta) 88%, #000);
@@ -229,7 +229,15 @@
 .blog-feature-title,
 .footer-invitation,
 .stat-value,
-.expert-proof-value {
+.expert-proof-value,
+.chakra-benefits-heading h2,
+.chakra-benefit h3,
+.chakra-editorial h2,
+.chakra-feature-grid h3,
+.chakra-demo-intro h2,
+.chakra-faq-intro h2,
+.chakra-reviews-heading h2,
+.chakra-closing-copy h2 {
   font-family: var(--site-font);
 }
 /* Per-face display weight. Some serifs set much heavier than others at 34px+,
@@ -522,27 +530,6 @@ h4 {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-/* Scroll progress hairline. Sits above .site-header (z-index 30) rather than
-   inside it: the header fades itself out on scroll-down, and a child cannot
-   escape its parent's opacity - the bar would vanish exactly while you scroll.
-   scaleX rather than width, so it never triggers layout. */
-.scroll-progress {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 31;
-  /* Thicker than the site's 1px hairlines on purpose: this one is a control,
-     not a divider, and at 1px it read as a rendering artifact. */
-  height: 2px;
-  pointer-events: none;
-}
-.scroll-progress > i {
-  display: block;
-  height: 100%;
-  background: var(--primary-cta);
-  transform: scaleX(0);
-  transform-origin: left center;
-  will-change: transform;
-}
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -658,7 +645,7 @@ h4 {
   margin-left: auto;
   gap: 31px;
 }
-.secondary-nav .header-login-button {
+:is(.secondary-nav .header-login-button, .auth-page .raised-button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -680,7 +667,7 @@ h4 {
     box-shadow 0.2s,
     transform 0.2s;
 }
-.secondary-nav .header-login-button:hover {
+:is(.secondary-nav .header-login-button, .auth-page .raised-button):hover {
   background: #fff;
   color: var(--ink);
   box-shadow: 0 2px 2.5px rgb(0 0 0 / 0.11);
@@ -865,6 +852,8 @@ span > svg.lucide {
   background-repeat: repeat, no-repeat;
   background-size: 128px 128px, 100% 100%;
   background-blend-mode: soft-light, normal;
+  /* Fade the grain along with the color so no pale rectangle remains. */
+  mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 85%);
   opacity: 0;
   transition: opacity 280ms ease;
 }
@@ -2257,9 +2246,13 @@ h3.eyebrow {
   font-variant-numeric: tabular-nums;
 }
 .latest-roles-more {
+  align-self: flex-start;
+  gap: 4px;
   padding-top: 22px;
   transition: color 0.2s ease;
 }
+.latest-roles-more > span { display: inline-flex; }
+.latest-roles-more > span > svg { width: 14px; height: 14px; }
 .latest-roles-more:hover,
 .latest-roles-more:focus-visible {
   color: var(--primary-cta);
@@ -3220,7 +3213,7 @@ h3.eyebrow {
   stop-color: var(--brand-gradient-deep);
 }
 :root .footer-wordmark:not(.is-physics):not(.is-collage):not(.is-blueprint):not(.is-mosaic) #footer-mark-shape {
-  fill: url("#footer-brand-gradient");
+  fill: var(--primary-cta);
 }
 .footer-wordmark:focus-visible {
   outline: 2px solid var(--primary-cta);
@@ -3254,7 +3247,7 @@ h3.eyebrow {
   fill: color-mix(in srgb, var(--blueprint-ink) 3%, var(--paper));
   stroke: var(--blueprint-ink);
 }
-:root:not([data-theme="dark"]) .footer-wordmark.is-blueprint #footer-mark-shape {
+:root:not([data-theme="dark"], [data-theme="olive"]) .footer-wordmark.is-blueprint #footer-mark-shape {
   fill: #fff;
 }
 .footer-wordmark.is-blueprint #footer-mark-shape path {
@@ -3295,13 +3288,13 @@ h3.eyebrow {
 .blueprint-registration {
   opacity: 0.55;
 }
-:root[data-theme="dark"] .footer-wordmark.is-collage {
-  --collage-ground: #202020;
-  --collage-surface: #282828;
-  --collage-edge: #414141;
-  --collage-ink: #dedede;
-  --collage-muted: #979797;
-  --collage-outline: #303030;
+:root:is([data-theme="dark"], [data-theme="olive"]) .footer-wordmark.is-collage {
+  --collage-ground: var(--footer-ground);
+  --collage-surface: var(--footer-surface);
+  --collage-edge: var(--footer-edge);
+  --collage-ink: var(--ink);
+  --collage-muted: var(--muted);
+  --collage-outline: var(--footer-edge);
 }
 :root .footer-wordmark.is-collage #footer-mark-shape {
   /* Match the clipped artwork beneath its antialiased edge so the brand-blue
@@ -3326,9 +3319,9 @@ h3.eyebrow {
 }
 .mosaic-tile { animation: collage-arrive 700ms ease-out both; }
 .mosaic-face { filter: url(#mosaic-mercor-duotone); }
-:root[data-theme="dark"] .living-mosaic {
+:root:is([data-theme="dark"], [data-theme="olive"]) .living-mosaic {
   --mosaic-gap: var(--paper);
-  --mosaic-tile: #333333;
+  --mosaic-tile: var(--footer-surface);
   color: #dedede;
 }
 .collage-meta {
@@ -3356,11 +3349,11 @@ h3.eyebrow {
   font-weight: 450;
   letter-spacing: 0;
 }
-:root[data-theme="dark"] .profession-pill rect {
-  fill: #383838;
-  stroke: #484848;
+:root:is([data-theme="dark"], [data-theme="olive"]) .profession-pill rect {
+  fill: var(--footer-surface);
+  stroke: var(--footer-edge);
 }
-:root[data-theme="dark"] .profession-pill text {
+:root:is([data-theme="dark"], [data-theme="olive"]) .profession-pill text {
   fill: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4459,16 +4452,16 @@ h3.eyebrow {
 
 /* Dark mode keeps the same restrained, low-contrast hierarchy as the paper
    theme. It is toggled with D and uses tokens wherever the layout already does. */
-:root[data-theme="dark"] {
+:root:is([data-theme="dark"], [data-theme="olive"]) {
   color: var(--ink);
-  background: #0c0e13;
-  --paper: #0c0e13;
+  background: #0B0C0D;
+  --paper: #0B0C0D;
   --ink: hsl(223 10% 94%);
   --secondary: hsl(223 10% 66%);
   --muted: hsl(223 10% 62%);
   --tertiary: hsl(223 10% 48%);
   --line: rgb(255 255 255 / 0.055);
-  --primary-cta: #00CA59;
+  --primary-cta: #3BFF65;
   /* Keep white selected text readable against the lighter dark-theme accent. */
   --selection-bg: color-mix(in srgb, var(--primary-cta) 70%, #000);
   /* Lighter on hover here, matching the light theme's direction of travel. */
@@ -4476,46 +4469,46 @@ h3.eyebrow {
   --primary-cta-edge: color-mix(in srgb, var(--primary-cta) 65%, #000);
   --grain-opacity: 0.035;
 }
-:root[data-theme="dark"] body {
+:root:is([data-theme="dark"], [data-theme="olive"]) body {
   background: var(--paper);
 }
-:root[data-theme="dark"] .font-switcher {
+:root:is([data-theme="dark"], [data-theme="olive"]) .font-switcher {
   border-color: rgb(255 255 255 / 0.14);
   background: rgb(12 14 19 / 0.9);
   box-shadow: 0 5px 24px rgb(0 0 0 / 0.28);
 }
-:root[data-theme="dark"] .secondary-nav .header-login-button {
+:root:is([data-theme="dark"], [data-theme="olive"]) :is(.secondary-nav .header-login-button, .auth-page .raised-button) {
   border-color: rgb(255 255 255 / 0.04);
   background: rgb(255 255 255 / 0.05);
   color: var(--ink);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
 }
-:root[data-theme="dark"] .secondary-nav .header-login-button:hover,
-:root[data-theme="dark"] .secondary-nav .header-login-button:focus-visible {
+:root:is([data-theme="dark"], [data-theme="olive"]) :is(.secondary-nav .header-login-button, .auth-page .raised-button):hover,
+:root:is([data-theme="dark"], [data-theme="olive"]) :is(.secondary-nav .header-login-button, .auth-page .raised-button):focus-visible {
   border-color: rgb(255 255 255 / 0.07);
   background: rgb(255 255 255 / 0.08);
   color: var(--ink);
   box-shadow: 0 2px 4px rgb(0 0 0 / 0.24);
 }
-:root[data-theme="dark"] :is(.home-hero-card-title > span, .apex-board-title > span, .blog-feature-title svg, .blog-card-title svg) {
+:root:is([data-theme="dark"], [data-theme="olive"]) :is(.home-hero-card-title > span, .apex-board-title > span, .blog-feature-title svg, .blog-card-title svg) {
   color: var(--tertiary);
 }
-:root[data-theme="dark"] .apex-bar {
+:root:is([data-theme="dark"], [data-theme="olive"]) .apex-bar {
   background: hsl(223 10% 16%);
 }
-:root[data-theme="dark"] .carousel-dots button {
+:root:is([data-theme="dark"], [data-theme="olive"]) .carousel-dots button {
   background: hsl(223 10% 33%);
 }
-:root[data-theme="dark"] .carousel-dots button:hover {
+:root:is([data-theme="dark"], [data-theme="olive"]) .carousel-dots button:hover {
   background: var(--tertiary);
 }
-:root[data-theme="dark"] .footer-column li {
+:root:is([data-theme="dark"], [data-theme="olive"]) .footer-column li {
   color: var(--secondary);
 }
-:root[data-theme="dark"] .footer-socials a {
+:root:is([data-theme="dark"], [data-theme="olive"]) .footer-socials a {
   color: var(--tertiary);
 }
-:root[data-theme="dark"] .investor-logos img {
+:root:is([data-theme="dark"], [data-theme="olive"]) .investor-logos img {
   filter: invert(1) grayscale(1);
   opacity: 0.82;
 }
@@ -4577,8 +4570,6 @@ h3.eyebrow {
 :root :is(.desktop-nav, .mobile-nav, .footer-column, .footer-socials, .service-links) a:is(:hover, :focus-visible),
 :root :is(.quiet-link, .home-hero-supporting-link, .apex-board-title, .menu-toggle, .button-light):is(:hover, :focus-visible),
 :root .footer-bottom > a:is(:hover, :focus-visible),
-:root .secondary-nav .header-login-button:is(:hover, :focus-visible),
-:root[data-theme] .secondary-nav .header-login-button:is(:hover, :focus-visible),
 :root .home-hero-card-title:hover,
 :root .home-hero-card-title:hover > span,
 :root .home-hero-card:focus-visible .home-hero-card-title,
@@ -4624,12 +4615,19 @@ h3.eyebrow {
 
   /* Match the edge-card selectors above so their padding shorthand cannot
      leave the first/last blog cards higher than the middle columns. */
-  :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card),
+  :is(.apex-board, .enterprise-track, .blog-card, .press-card),
   .blog-card:first-child,
   .blog-card:last-child {
     padding-block: 32px;
     margin-block: -32px;
   }
+
+  .home-hero-card {
+    padding-block: 24px;
+    margin-block: -24px;
+    align-self: start;
+  }
+  .home-hero-card::before { bottom: 0; }
 
   :is(.home-hero-card, .apex-board, .enterprise-track, .blog-card, .press-card)::before {
     top: 0;
@@ -4642,7 +4640,11 @@ h3.eyebrow {
 
 @media (hover: hover) and (pointer: fine) {
   .has-custom-cursor,
-  .has-custom-cursor * {
+  .has-custom-cursor *,
+  .has-custom-cursor::before,
+  .has-custom-cursor::after,
+  .has-custom-cursor *::before,
+  .has-custom-cursor *::after {
     cursor: none !important;
   }
 
@@ -4652,7 +4654,7 @@ h3.eyebrow {
     top: 0;
     left: 0;
     width: 10px;
-    height: 15.55px;
+    height: calc(10px / var(--brand-block-ratio));
     translate: -50% -50%;
     pointer-events: none;
     opacity: 0;
@@ -4666,7 +4668,7 @@ h3.eyebrow {
     width: 100%;
     height: 100%;
     border-radius: 0;
-    background: var(--ink);
+    background: var(--primary-cta);
     transition: background-color 150ms ease-out;
     will-change: transform;
   }
@@ -4680,7 +4682,7 @@ h3.eyebrow {
     background: var(--primary-cta);
   }
 
-  :root:not([data-theme="dark"]) .custom-cursor[data-interactive="true"] .custom-cursor-shape {
+  :root:not([data-theme="dark"], [data-theme="olive"]) .custom-cursor[data-interactive="true"] .custom-cursor-shape {
     background: var(--primary-cta);
   }
 
@@ -4766,12 +4768,12 @@ h3.eyebrow {
   border-color: #000;
   color: #fff;
 }
-:root[data-theme="dark"] .secondary-nav .header-login-button.header-signup-button {
+:root:is([data-theme="dark"], [data-theme="olive"]) .secondary-nav .header-login-button.header-signup-button {
   background: #fff;
   border-color: #fff;
   color: #0c0e13;
 }
-:root[data-theme="dark"] .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible) {
+:root:is([data-theme="dark"], [data-theme="olive"]) .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible) {
   background: #fff;
   border-color: #fff;
   color: #0c0e13;
@@ -4784,32 +4786,32 @@ h3.eyebrow {
 /* HackerRank brand mark and compact account action group. */
 .brand .logo-mark {
   width: 30px;
-  height: 18.75px;
+  height: calc(30px * 242 / 385);
   background: none;
   mask: none;
   -webkit-mask: none;
 }
 .logo-mark img { display: block; width: 100%; height: 100%; }
 .logo-mark .hr-logo-dark { display: none; }
-:root[data-theme="dark"] .logo-mark .hr-logo-light { display: none; }
-:root[data-theme="dark"] .logo-mark .hr-logo-dark { display: block; }
+:root:is([data-theme="dark"], [data-theme="olive"]) .logo-mark .hr-logo-light { display: none; }
+:root:is([data-theme="dark"], [data-theme="olive"]) .logo-mark .hr-logo-dark { display: block; }
 .site-header .secondary-nav { gap: 12px; }
 .site-header .header-login-link { margin-right: 8px; }
 :root .button-dark { background: #000; color: #fff; }
 :root .button-dark:is(:hover, :focus-visible) { background: #000; color: #fff; }
 .blog-card-artwork img { filter: url('/assets/artwork-warm-highlights.svg?v=3#warm-highlights'); }
 
-:root .footer-wordmark[data-logo-stage="0"] #footer-mark-shape path:first-child {
+:root .footer-wordmark:is([data-logo-stage="0"], [data-logo-stage="5"]) #footer-mark-shape path:first-child {
   fill: #101217;
   stroke: #101217;
-  stroke-width: 0.5;
+  stroke-width: 0.041379;
   vector-effect: none;
 }
-:root[data-theme="dark"] .footer-wordmark[data-logo-stage="0"] #footer-mark-shape path:first-child {
+:root:is([data-theme="dark"], [data-theme="olive"]) .footer-wordmark:is([data-logo-stage="0"], [data-logo-stage="5"]) #footer-mark-shape path:first-child {
   fill: #f1f2f4;
   stroke: #f1f2f4;
 }
-:root .footer-wordmark[data-logo-stage="0"] #footer-mark-shape path:last-child {
+:root .footer-wordmark:is([data-logo-stage="0"], [data-logo-stage="5"]) #footer-mark-shape path:last-child {
   fill: var(--primary-cta);
   stroke: none;
 }
@@ -4833,14 +4835,13 @@ h3.eyebrow {
   .hero-typing-caret { animation: none; }
 }
 
-.hero-typing-slot { position: relative; margin-right: -0.08em; }
+.hero-typing-slot { position: relative; margin-right: 0; padding-right: 0; }
 .hero-typing-word { display: inline-block; color: var(--primary-cta); }
 .hero-typing-caret {
-  position: absolute;
-  right: 0;
-  bottom: 0.22em;
-  height: calc(1cap + 0.035em);
-  width: 0.643085cap;
+  position: static;
+  vertical-align: baseline;
+  height: 1cap;
+  width: calc(1cap * var(--brand-block-ratio));
 }
 
 .hero-typing-slot[data-typing="true"] .hero-typing-caret { animation: none; opacity: 1; }
@@ -4861,11 +4862,7 @@ h3.eyebrow {
 }
 
 .chakra-demo { display: flex; margin-top: 16px; }
-.chakra-detail { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; padding: 56px 0; border-top: 1px solid var(--line); scroll-margin-top: 100px; }
-.chakra-detail h2 { font-size: 32px; font-weight: 400; letter-spacing: -0.035em; margin-bottom: 20px; }
-.chakra-detail div > p { color: var(--muted); max-width: 620px; font-size: 18px; line-height: 1.6; }
 .chakra-details { padding-bottom: 56px; }
-@media (max-width: 680px) { .chakra-detail { grid-template-columns: 1fr; padding-block: 36px; } }
 
 @media (min-width: 901px) {
   .hiring-hero .home-hero-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -4873,7 +4870,7 @@ h3.eyebrow {
   .hiring-hero .home-hero-supporting { grid-column: 3; }
 }
 
-.chakra-editorial { padding: 72px 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.chakra-editorial { padding: 120px 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
 .chakra-section-heading { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 48px; }
 .chakra-editorial h2 { font-size: clamp(30px, 3.2vw, 44px); font-weight: 400; line-height: 1.15; letter-spacing: -0.04em; }
 .chakra-product-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
@@ -4886,18 +4883,17 @@ h3.eyebrow {
 .chakra-trial-action { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .chakra-trial-action svg { width: 16px; }
 .chakra-trial-list a:hover, .chakra-trial-list a:hover .chakra-trial-action { color: var(--primary-cta); }
-.chakra-faq details { border-top: 1px solid var(--line); }
+.chakra-faq details + details { border-top: 1px solid var(--line); }
 .chakra-faq summary { display: flex; justify-content: space-between; gap: 20px; cursor: pointer; padding: 24px 0; font-size: 19px; list-style: none; }
 .chakra-faq summary::-webkit-details-marker { display: none; }
-.chakra-faq details[open] summary span { transform: rotate(45deg); }
+.chakra-faq summary span { transition: transform .42s ease; }
+.chakra-faq details[data-expanded="true"] summary span { transform: rotate(45deg); }
 .chakra-faq p { padding: 0 32px 24px 0; max-width: 620px; }
-.chakra-closing { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; }
-.chakra-closing .home-hero-supporting-link { margin-top: 32px; }
 .chakra-contact { display: block; margin-top: 20px; color: var(--muted); }
 @media (max-width: 900px) { .chakra-feature-grid { grid-template-columns: repeat(2, 1fr); gap: 36px 0; } }
 @media (max-width: 680px) {
-  .chakra-editorial { padding-block: 40px; }
-  .chakra-section-heading, .chakra-closing { grid-template-columns: 1fr; }
+  .chakra-editorial { padding-block: 120px; }
+  .chakra-section-heading { grid-template-columns: 1fr; }
   .chakra-trial-list, .chakra-faq { margin-left: 0; }
   .chakra-trial-list a { font-size: 17px; }
   .chakra-trial-action { font-size: 11px; }
@@ -4914,14 +4910,24 @@ h3.eyebrow {
   color: #101217;
 }
 :root .chakra-header .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible) {
-  background: #e8e8e8;
+  background: #fff;
   border-color: #dedee0;
   color: #101217;
 }
+:root:is([data-theme="dark"], [data-theme="olive"]) .chakra-header .secondary-nav .header-login-button.header-signup-button {
+  background: hsl(from var(--paper) h s calc(l + 8));
+  border-color: hsl(from var(--paper) h s calc(l + 14));
+  color: var(--ink);
+}
+:root:is([data-theme="dark"], [data-theme="olive"]) .chakra-header .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible) {
+  background: hsl(from var(--paper) h s calc(l + 8));
+  border-color: hsl(from var(--paper) h s calc(l + 14));
+  color: var(--ink);
+}
 .chakra-primary-cta { margin-top: 16px; background: #101217; color: #fff; }
-.chakra-primary-cta:hover { background: #242424; }
-:root[data-theme="dark"] .chakra-primary-cta { background: #fff; color: #101217; }
-:root[data-theme="dark"] .chakra-primary-cta:hover { background: #e8e8e8; }
+.chakra-primary-cta:hover { background: #101217; }
+:root:is([data-theme="dark"], [data-theme="olive"]) .chakra-primary-cta { background: #fff; color: #101217; }
+:root:is([data-theme="dark"], [data-theme="olive"]) .chakra-primary-cta:hover { background: #fff; }
 
 .chakra-hero .home-hero-heading { max-width: none; }
 
@@ -4936,66 +4942,411 @@ h3.eyebrow {
 
 .footer-columns { box-shadow: inset -1px 0 var(--line); }
 
-.chakra-hero-artwork { overflow: hidden; }
+.chakra-hero-artwork { overflow: visible; }
 .chakra-hero-artwork img { display: block; width: 100%; height: auto; }
 
-.chakra-demo-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 64px 64px; padding-block: 72px; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
-.chakra-demo-intro h2 { font-size: clamp(30px, 3.2vw, 44px); font-weight: 400; line-height: 1.2; letter-spacing: -0.04em; margin-top: 24px; }
-.chakra-demo-facts dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; }
-.chakra-demo-facts dt { color: var(--muted); font-size: 12px; }
-.chakra-demo-facts dd { margin: 16px 0 0; font-size: clamp(23px, 2.5vw, 34px); letter-spacing: -0.035em; line-height: 1.2; }
-.chakra-demo-facts > p { color: var(--muted); margin-top: 28px; line-height: 1.5; }
-.chakra-demo-media { align-self: start; aspect-ratio: 16 / 9; background: #0c0e13; }
-.chakra-demo-media video { display: block; width: 100%; height: 100%; border: 0; }
-.chakra-demo-roles > .eyebrow { margin-bottom: 16px; }
-.chakra-demo-roles > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
-.chakra-demo-roles strong { display: block; font-weight: 400; font-size: 18px; letter-spacing: -0.02em; }
-.chakra-demo-roles small { display: block; margin-top: 6px; color: var(--muted); }
-.chakra-demo-role-action { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; }
-.chakra-demo-roles svg { width: 14px; height: 14px; }
-.chakra-demo-roles > a:hover { color: var(--primary-cta); }
-.chakra-demo-roles > .chakra-demo-all { justify-content: flex-start; border: 0; margin-top: 12px; }
-@media (max-width: 900px) { .chakra-demo-layout { gap: 40px 28px; } }
+.chakra-demo-layout { padding-bottom: 80px; scroll-margin-top: 90px; }
+.chakra-hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; width: 100%; margin: 16px 0 0; }
+.chakra-hero-metrics > div { display: flex; flex-direction: column; gap: 4px; }
+.chakra-hero-metrics dt { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.chakra-hero-metrics dd { order: -1; margin: 0; font-size: 28px; letter-spacing: -0.035em; line-height: 1.2; white-space: nowrap; }
+.chakra-demo-media { position: relative; align-self: stretch; aspect-ratio: 16 / 9; background: #0c0e13; }
+.chakra-demo-media video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
 @media (max-width: 680px) {
- .chakra-demo-layout { grid-template-columns: 1fr; padding-block: 40px; }
- .chakra-demo-facts { grid-row: 2; }
- .chakra-demo-facts dl { gap: 12px; }
+ .chakra-demo-layout { padding-bottom: 80px; }
+ .chakra-hero-metrics { gap: 12px; }
 }
 
 .chakra-hero-label { margin-bottom: 24px; color: var(--muted); }
 
-.chakra-hero-lines { display: block; }
-.chakra-hero-lines > span { display: block; width: fit-content; }
-
 @media (min-width: 901px) {
-  .chakra-hero .home-hero-top { align-items: stretch; }
-  .chakra-hero .home-hero-heading { margin: 0; align-self: stretch; }
-  /* Align visible letter edges, then let both columns share the same height. */
-  .chakra-hero-lines {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.3em;
-    height: 100%;
+  .chakra-hero .home-hero-top {
+    grid-template-columns: 3fr 2fr;
+    column-gap: 32px;
+    align-items: stretch;
   }
-  .chakra-hero-lines > span,
+  .chakra-hero .home-hero-heading { grid-column: 1; margin: 0; align-self: stretch; }
+  .chakra-hero .home-hero-heading,
   .chakra-hero .home-hero-supporting > p {
     text-box-trim: trim-both;
     text-box-edge: cap alphabetic;
   }
   .chakra-hero .home-hero-supporting {
+    grid-column: 2;
+    padding-inline: 0;
     margin-top: 0;
     align-self: stretch;
     justify-content: space-between;
-    gap: 20px;
-  }
-  @supports (text-box-trim: trim-both) {
-    .chakra-hero-lines .hero-typing-caret { bottom: 0; }
+    gap: 16px;
   }
 }
 
-.glass-wall { position: relative; aspect-ratio: 1704 / 923; background: url('/assets/chakra-glass-panels.png') center / cover; }
+.glass-wall { position: relative; aspect-ratio: 1.55; background: transparent; }
 .glass-wall-scene { position: absolute; inset: 0; }
 .glass-wall-scene canvas { display: block; width: 100%; height: 100%; }
 .glass-wall button { position: absolute; bottom: 20px; right: 20px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--paper); font: inherit; font-size: 12px; }
 @media (max-width: 680px) { .glass-wall { aspect-ratio: 1.2; } }
+
+:root:is([data-theme="dark"], [data-theme="olive"]) .glass-wall { background: transparent; }
+
+@media (max-width: 900px) { .chakra-hero-metrics dd { font-size: 24px; } }
+@media (max-width: 680px) { .chakra-demo-intro h2 { font-size: 30px; } }
+
+.glass-wall-scene canvas { cursor: grab; touch-action: pan-y; user-select: none; }
+.glass-wall-scene canvas[data-dragging="true"] { cursor: grabbing; }
+.glass-wall-scene canvas:focus-visible { outline: 2px solid var(--primary-cta); outline-offset: -3px; }
+
+.chakra-faq-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; align-items: start; border-bottom: 1px solid var(--line); }
+.chakra-faq-layout .chakra-faq { margin-left: 0; min-width: 0; }
+.chakra-faq-intro h2 { margin-top: 24px; font-size: 38px; line-height: 1.2; }
+@media (max-width: 900px) {
+  .chakra-faq-layout { row-gap: 40px; }
+  .chakra-faq-intro h2 { font-size: 32px; }
+}
+@media (max-width: 680px) {
+  .chakra-faq-layout { grid-template-columns: 1fr; }
+  .chakra-faq-intro h2 { font-size: 30px; }
+}
+
+.chakra-reviews { display: block; }
+.chakra-reviews-heading { margin: 0 0 76px; padding: 0; }
+.chakra-reviews-heading h2 { margin: 24px 0 0; font-size: 38px; font-weight: 400; letter-spacing: -.045em; line-height: 1.08; }
+.chakra-reviews-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-right: 1px solid var(--line); }
+.chakra-review { margin: 0; padding: 0 20px; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+.chakra-review-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+.chakra-review blockquote { margin: 28px 0 40px; font-size: 22px; font-weight: 400; line-height: 1.45; letter-spacing: -.025em; }
+.chakra-review figcaption { margin-top: auto; }
+.chakra-review-mark { display: none; }
+.chakra-review strong { display: block; font-weight: 400; font-size: 14px; }
+.chakra-review small { display: block; color: var(--muted); margin-top: 6px; font-size: 12px; line-height: 1.5; }
+@media (max-width: 680px) {
+  .chakra-reviews-heading { margin-bottom: 40px; }
+  .chakra-reviews-heading h2 { font-size: 30px; }
+  .chakra-reviews-grid { grid-template-columns: 1fr; gap: 32px; }
+}
+
+
+/* Chakra entrance: a shared loading mark becomes the glass sculpture. */
+.chakra-route-curtain { position: fixed; inset: 0; z-index: 150; background: var(--paper); display: grid; place-items: center; pointer-events: none; }
+.chakra-loading-mark { position: relative; width: 64px; height: 64px; }
+.chakra-loading-mark i { position: absolute; left: calc((100% - 30% * var(--brand-block-ratio)) / 2); top: 0; width: calc(30% * var(--brand-block-ratio)); height: 30%; transform-origin: 50% 166.6667%; background: var(--primary-cta); }
+:root:not([data-theme="dark"], [data-theme="olive"]) .chakra-loading-mark i { background: var(--primary-cta); }
+.glass-wall[data-entering="true"] .glass-wall-scene { position: fixed; top: 0; bottom: auto; left: 0; width: 100vw; height: 100svh; transform: none; z-index: 151; pointer-events: none; }
+.glass-wall .chakra-entrance-skip { position: fixed; z-index: 153; bottom: 28px; right: 32px; display: flex; align-items: center; gap: 12px; background: var(--paper); }
+.chakra-hero-label, .chakra-hero .home-hero-heading, .chakra-hero .home-hero-supporting, .chakra-header { transition: opacity .85s ease, transform 1.1s cubic-bezier(.2,.75,.2,1); }
+@media (prefers-reduced-motion: no-preference) {
+  .chakra-hero[data-entrance="waiting"] :is(.chakra-hero-label, .home-hero-heading, .home-hero-supporting) { opacity: 0; transform: translateY(-16px); }
+  :root:has(.chakra-hero[data-entrance="waiting"]) .chakra-header { opacity: 0; transform: translateY(-12px); }
+  .chakra-hero[data-entrance="revealed"] .home-hero-heading { transition-delay: .08s; }
+  .chakra-hero[data-entrance="revealed"] .home-hero-supporting { transition-delay: .2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chakra-route-curtain, .chakra-entrance-skip { display: none; }
+  .chakra-hero-label, .chakra-hero .home-hero-heading, .chakra-hero .home-hero-supporting, .chakra-header { transition: none; }
+}
+
+/* The sculpture lands beside a single, left-aligned block of hero copy. */
+.chakra-hero { padding-bottom: 136px; }
+.chakra-hero .home-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 36px;
+  align-items: center;
+  min-height: calc(100svh - 200px);
+}
+.chakra-hero-copy { min-width: 0; padding-block: 24px; }
+.chakra-hero .home-hero-top { display: flex; flex-direction: column; gap: 20px; }
+.chakra-hero .home-hero-heading { font-size: clamp(34px, 3.1vw, 60px); line-height: 1.16; }
+.chakra-hero .home-hero-supporting { align-self: auto; justify-content: flex-start; margin: 0; padding: 0; gap: 24px; max-width: 450px; }
+.chakra-hero .home-hero-supporting > p { max-width: none; }
+.chakra-hero .chakra-hero-artwork { margin: 0; min-width: 0; align-self: center; }
+.chakra-hero .glass-wall { aspect-ratio: 1.18; }
+@media (max-width: 900px) {
+  .chakra-hero { min-height: auto; padding-bottom: 88px; }
+  .chakra-hero .home-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 32px; min-height: 0; }
+  .chakra-hero-copy { padding: 0; }
+  .chakra-hero .home-hero-heading { font-size: clamp(34px, 5.6vw, 48px); }
+  .chakra-hero .home-hero-supporting { max-width: 540px; }
+  .chakra-hero .glass-wall { aspect-ratio: 1.35; }
+}
+
+/* One hue family across all footer treatments, derived from the active theme. */
+.site-footer {
+  --footer-ground: color-mix(in srgb, var(--paper) 96%, var(--ink));
+  --footer-surface: color-mix(in srgb, var(--paper) 91%, var(--ink));
+  --footer-edge: color-mix(in srgb, var(--paper) 82%, var(--ink));
+  --footer-art-ink: var(--ink);
+  --footer-art-muted: var(--muted);
+}
+:root .footer-wordmark.is-physics .footer-wordmark-mark { fill: var(--footer-ground); stroke: var(--footer-edge); }
+:root .profession-pill rect { fill: var(--footer-surface); stroke: var(--footer-edge); }
+:root .profession-pill text { fill: var(--footer-art-ink); }
+:root .footer-wordmark.is-collage {
+  --collage-ground: var(--footer-ground);
+  --collage-surface: var(--footer-surface);
+  --collage-edge: var(--footer-edge);
+  --collage-ink: var(--footer-art-ink);
+  --collage-muted: var(--footer-art-muted);
+  --collage-outline: var(--footer-edge);
+}
+:root .living-mosaic { --mosaic-gap: var(--footer-ground); --mosaic-tile: var(--footer-surface); color: var(--footer-art-ink); }
+:root .footer-wordmark.is-mosaic #footer-mark-shape { fill: var(--footer-ground); stroke: var(--footer-edge); }
+:root .footer-wordmark.is-blueprint { --blueprint-ink: var(--primary-cta); }
+:root .footer-wordmark.is-blueprint #footer-mark-shape { fill: color-mix(in srgb, var(--primary-cta) 3%, var(--paper)); stroke: var(--blueprint-ink); }
+:root[data-theme="dark"] .mosaic-face { filter: url(#mosaic-dark-duotone); }
+:root[data-theme="olive"] .mosaic-face { filter: url(#mosaic-olive-duotone); }
+:root .footer-column li { color: var(--muted); }
+:root .footer-column a:hover { color: var(--ink); }
+
+:root[data-theme] .footer-wordmark:is([data-logo-stage="0"], [data-logo-stage="5"]) #footer-mark-shape path:first-child { fill: var(--ink); stroke: var(--ink); }
+
+:root:not([data-theme="dark"], [data-theme="olive"]) .profession-pill rect { fill: #fff; }
+
+/* Preserve the background hue and saturation as dark surfaces get lighter. */
+:root:is([data-theme="dark"], [data-theme="olive"]) .site-footer {
+  --footer-ground: hsl(from var(--paper) h s calc(l + 3));
+  --footer-surface: hsl(from var(--paper) h s calc(l + 8));
+  --footer-edge: hsl(from var(--paper) h s calc(l + 14));
+}
+
+@media (min-width: 681px) and (max-width: 900px) { .chakra-reviews-heading h2 { font-size: 32px; } }
+
+/* Olive palette inspired by the Chakra reference. */
+:root[data-theme="olive"] {
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--paper);
+  --paper: #313A2F;
+  --ink: #FFFFFF;
+  --secondary: #E0E4DB;
+  --muted: #BFC6B9;
+  --tertiary: #9DA795;
+  --line: rgb(255 255 255 / 0.10);
+  --primary-cta: #BCFF50;
+  --primary-cta-hover: color-mix(in srgb, var(--primary-cta) 85%, #fff);
+  --primary-cta-edge: #849F40;
+  --selection-bg: #667C32;
+}
+:root[data-theme="olive"] .font-switcher { background: #454D41; }
+:root[data-theme="olive"] .chakra-primary-cta { background: var(--primary-cta); color: #20271B; }
+:root[data-theme="olive"] .chakra-primary-cta:hover { background: var(--primary-cta-hover); }
+:root[data-theme="olive"] .secondary-nav .header-login-button.header-signup-button { background: #5B6358; color: #fff; border-color: transparent; }
+
+/* Match the loading mark to the light-first glass outline. */
+:root .glass-wall .chakra-loading-mark i {
+  background: var(--primary-cta);
+  box-shadow: inset 0 0 0 1px var(--primary-cta);
+}
+
+.footer-innovation { color: var(--primary-cta); white-space: nowrap; }
+.footer-innovation-cursor { display: inline-block; width: .42em; height: .78em; margin-left: .08em; vertical-align: -.02em; background: currentColor; }
+
+.chakra-reviews { position: relative; }
+.chakra-review-pagination { position: absolute; top: 80px; right: 0; }
+.chakra-review-pagination button:focus-visible { outline: 2px solid var(--primary-cta); outline-offset: 2px; }
+
+.chakra-review-pagination button.is-current { background: var(--line); }
+.chakra-review-pagination button.is-current::before { animation: dot-fill 6000ms linear forwards; background: var(--primary-cta); }
+.chakra-review-pagination.is-paused button.is-current::before { animation-play-state: paused; }
+
+.chakra-review blockquote { margin-top: 0; }
+.chakra-review figcaption { display: flex; align-items: center; gap: 16px; }
+.chakra-review-headshot { display: block; width: 45px; height: auto; object-fit: cover; object-position: center 30%; flex-shrink: 0; border-radius: 0; }
+
+.chakra-sound-enable { position: absolute; z-index: 154; right: 20px; bottom: 20px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.glass-wall[data-entering="true"] .chakra-sound-enable { position: fixed; right: auto; left: 32px; bottom: 28px; }
+.chakra-sound-enable:focus-visible { outline: 2px solid var(--primary-cta); outline-offset: 3px; }
+
+:root[data-theme="dark"] .chakra-header .secondary-nav .header-login-button.header-signup-button {
+  background: hsl(from var(--paper) h s calc(l + 5));
+}
+
+:root[data-theme="dark"] .chakra-header .secondary-nav .header-login-button.header-signup-button,
+:root[data-theme="dark"] .chakra-header .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+
+.chakra-faq .faq-answer p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .chakra-faq summary span { transition: none; } }
+
+/* Closing invitation: a quiet rotating mark with a stationary center. */
+.chakra-closing { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; place-items: center; width: 100%; aspect-ratio: 1; margin: 120px auto 80px; isolation: isolate; }
+.chakra-closing-mark { grid-area: 1 / 1; display: block; width: 100%; height: 100%; color: color-mix(in srgb, var(--ink) 9%, var(--paper)); animation: chakra-closing-turn 160s linear infinite; animation-play-state: paused; }
+.chakra-closing-mark rect { fill: currentColor; transition: fill 600ms cubic-bezier(.22, 1, .36, 1); }
+.chakra-closing[data-rotating="true"]:has(.chakra-closing-button:is(:hover, :focus-visible)) .chakra-closing-mark { animation-play-state: running; }
+.chakra-closing-copy { grid-area: 1 / 1; position: relative; z-index: 1; width: 42%; text-align: center; }
+.chakra-closing-copy h2 { margin: 0 0 12px; font-size: clamp(15px, 2.6vw, 36px); font-weight: 400; line-height: 1.15; letter-spacing: -.035em; }
+.chakra-closing-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 17px; border: 1px solid rgb(0 0 0 / .08); border-radius: 4px; color: #101217; background: #fff; font-size: 13px; line-height: 1.2; transition: background 450ms ease, border-color 450ms ease, transform .2s; }
+.chakra-closing-button:is(:hover, :focus-visible) { background: var(--primary-cta); border-color: transparent; }
+.chakra-closing:has(.chakra-closing-button:is(:hover, :focus-visible)) .chakra-closing-mark rect { fill: var(--primary-cta); }
+.chakra-closing-button:focus-visible { outline: 2px solid var(--primary-cta); outline-offset: 5px; }
+@keyframes chakra-closing-turn { to { transform: rotate(360deg); } }
+@media (max-width: 680px) {
+  .chakra-closing { margin-bottom: 48px; }
+  .chakra-closing-copy h2 { margin-bottom: 12px; }
+  .chakra-closing-button { padding: 8px 10px; font-size: 11px; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chakra-closing-mark { animation: none; }
+  .chakra-closing-mark rect, .chakra-closing-button { transition: none; }
+}
+
+/* Studio artwork blends into the page; only its layer rotates. */
+.chakra-closing-glass { grid-area: 1 / 1; position: relative; width: 100%; height: 100%; min-width: 0; pointer-events: none; mix-blend-mode: multiply; }
+.chakra-closing-glass-art { display: block; width: 100%; height: 100%; object-fit: contain; animation: chakra-glass-turn 160s linear infinite paused; }
+.chakra-closing-glass[data-highlighted="true"] .chakra-closing-glass-art { animation-play-state: running; }
+:root:is([data-theme="dark"], [data-theme="olive"]) .chakra-closing-glass { mix-blend-mode: screen; }
+:root:is([data-theme="dark"], [data-theme="olive"]) .chakra-closing-glass-art { filter: invert(1) hue-rotate(180deg); }
+.chakra-closing .chakra-closing-button { box-sizing: border-box; height: 36px; padding-block: 0; }
+@keyframes chakra-glass-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .chakra-closing-glass-art { animation: none; } }
+
+:root[data-theme="olive"] .site-header .secondary-nav .header-login-button.header-signup-button,
+:root[data-theme="olive"] .site-header .secondary-nav .header-login-button.header-signup-button:is(:hover, :focus-visible) {
+  background: #fff;
+  color: #101217;
+  border-color: #e5e5e5;
+}
+
+.chakra-closing .chakra-primary-cta, .chakra-closing .chakra-primary-cta:is(:hover, :focus-visible) { margin-top: 0; background: #101217; color: #fff; border-color: transparent; }
+:root[data-theme="dark"] .chakra-closing .chakra-primary-cta { background: #fff; color: #101217; }
+:root[data-theme="olive"] .chakra-closing .chakra-primary-cta { background: #fff; color: #101217; }
+
+/* Grade the footage within its own layer, leaving controls unfiltered. */
+.chakra-demo-media video {
+  filter: grayscale(1);
+}
+:is(.chakra-demo-media, .experts-video) { isolation: isolate; }
+:is(.chakra-demo-media, .experts-video)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--paper);
+  mix-blend-mode: color;
+  opacity: .2;
+}
+:root[data-theme="dark"] .chakra-demo-media::after { opacity: .45; }
+:root[data-theme="olive"] :is(.chakra-demo-media, .experts-video)::after { opacity: .7; }
+:root[data-theme="olive"] :is(.chakra-demo-media, .experts-video)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--paper) 70%, var(--primary-cta));
+  mix-blend-mode: multiply;
+  opacity: .32;
+}
+
+/* Editorial hero: introduction above the sculpture and interview examples. */
+.chakra-hero .home-hero-inner { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 80px; row-gap: 24px; align-items: start; min-height: 0; }
+.chakra-hero-copy, .chakra-hero .home-hero-top { display: contents; }
+.chakra-hero .chakra-hero-label { grid-column: 1 / -1; margin: 0; }
+.chakra-hero .home-hero-heading { grid-column: 1; grid-row: 2; font-size: clamp(34px, 3.1vw, 48px); }
+.chakra-hero .home-hero-supporting { grid-column: 2; grid-row: 2; max-width: none; gap: 20px; align-self: start; padding: 0; }
+.chakra-hero .chakra-hero-artwork { grid-column: 1; grid-row: 3; align-self: start; margin-top: 44px; }
+.chakra-hero-opportunities { grid-column: 2; grid-row: 3; min-width: 0; margin-top: 44px; }
+.chakra-hero-opportunities .chakra-hero-metrics { margin: 0 0 30px; }
+.chakra-hero-role-list { list-style: none; margin: 0; padding: 0; border-block: 1px solid var(--line); }
+.chakra-hero-role-list li + li { border-top: 1px solid var(--line); }
+.chakra-hero-role-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 0; }
+.chakra-hero-role-list strong { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; }
+.chakra-hero-role-list small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+.chakra-role-action { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 12px; }
+.chakra-all-roles { display: inline-flex; align-items: center; gap: 12px; margin-top: 20px; font-size: 14px; }
+.chakra-hero-role-list a:hover, .chakra-all-roles:hover { color: var(--primary-cta); }
+.chakra-latest-roles-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 8px; }
+.chakra-latest-roles-heading h2 { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.chakra-role-pagination button.is-current { background: var(--line); }
+.chakra-role-pagination button.is-current::before { background: var(--primary-cta); }
+.chakra-role-pagination button:focus-visible { outline: 2px solid var(--primary-cta); outline-offset: 3px; }
+.chakra-latest-roles .chakra-hero-role-list a { min-height: 74px; padding-block: 14px; box-sizing: border-box; align-items: baseline; }
+.chakra-latest-roles .chakra-hero-role-list li { animation: chakra-role-enter .45s both; animation-delay: calc(var(--role-index) * 55ms); }
+@keyframes chakra-role-enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .chakra-latest-roles .chakra-hero-role-list li { animation: none; } }
+@media (min-width: 901px) {
+  .chakra-hero .chakra-hero-artwork { position: relative; align-self: stretch; }
+  .chakra-hero .chakra-hero-artwork .glass-wall { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+  .chakra-hero-opportunities { align-self: stretch; }
+}
+@media (max-width: 900px) {
+ .chakra-hero .home-hero-inner { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+ .chakra-hero .home-hero-heading, .chakra-hero .home-hero-supporting, .chakra-hero .chakra-hero-artwork, .chakra-hero-opportunities { grid-column: 1; grid-row: auto; margin-top: 0; }
+ .chakra-hero .chakra-hero-artwork { grid-row: 4; }
+ .chakra-hero-opportunities { grid-row: 5; }
+}
+
+/* Shared diagonal-link motion, matching the homepage hero CTA. */
+a .lucide-arrow-up-right { transition: transform .2s ease; }
+a:is(:hover, :focus-visible) .lucide-arrow-up-right { transform: translate(3px, -3px); }
+/* Move the icon once, rather than both its wrapper and the icon. */
+.quiet-link:is(:hover, :focus-visible) > span:has(.lucide-arrow-up-right) { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  a .lucide-arrow-up-right { transition: none; }
+  a:is(:hover, :focus-visible) .lucide-arrow-up-right { transform: none; }
+}
+
+/* Solid theme brand colors for typography and cursor accents. */
+.hero-typing-word, .footer-innovation { background: none; color: var(--primary-cta); }
+.hero-typing-caret, .footer-innovation-cursor { background: var(--primary-cta); }
+@media (forced-colors: active) {
+  .hero-typing-word, .footer-innovation { background: none; color: CanvasText; }
+  .hero-typing-caret, .footer-innovation-cursor { background: CanvasText; }
+}
+
+/* Enlarge the hero sculpture by 10%, keeping its left grid alignment. */
+.chakra-hero .chakra-hero-artwork .glass-wall { width: 110%; }
+@media (min-width: 901px) {
+  .chakra-hero .chakra-hero-artwork .glass-wall { height: 110%; }
+}
+
+/* Hero supporting content reveals in reading order, from top to bottom. */
+@media (prefers-reduced-motion: no-preference) {
+  .chakra-hero :is(.chakra-hero-metrics, .chakra-latest-roles-heading, .chakra-hero-role-list, .chakra-all-roles) {
+    transition: opacity .65s ease, transform .8s cubic-bezier(.22, 1, .36, 1);
+  }
+  .chakra-hero[data-entrance="waiting"] :is(.chakra-hero-metrics, .chakra-latest-roles-heading, .chakra-hero-role-list, .chakra-all-roles) {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  .chakra-hero[data-entrance="revealed"] .chakra-hero-metrics { transition-delay: .32s; }
+  .chakra-hero[data-entrance="revealed"] .chakra-latest-roles-heading { transition-delay: .44s; }
+  .chakra-hero[data-entrance="revealed"] .chakra-hero-role-list { transition-delay: .54s; }
+  .chakra-hero[data-entrance="revealed"] .chakra-all-roles { transition-delay: .66s; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chakra-hero :is(.chakra-hero-label, .home-hero-heading) {
+    transition: opacity .65s ease, transform .8s cubic-bezier(.22, 1, .36, 1);
+  }
+  .chakra-hero[data-entrance="waiting"] :is(.chakra-hero-label, .home-hero-heading) {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  .chakra-hero[data-entrance="revealed"] .chakra-hero-label { transition-delay: 0s; }
+  .chakra-hero[data-entrance="revealed"] .home-hero-heading { transition-delay: .12s; }
+}
+
+/* Match the homepage's masked line reveal; GSAP owns these transforms. */
+.chakra-headline-mask { display: block; overflow: clip; padding-bottom: .08em; margin-bottom: -.08em; }
+.chakra-headline-line { display: block; }
+.chakra-hero[data-entrance] :is(.chakra-hero-label, .home-hero-heading, .home-hero-supporting, .chakra-hero-metrics, .chakra-latest-roles-heading, .chakra-hero-role-list, .chakra-all-roles) {
+  transition: none;
+  transform: none;
+}
+
+.chakra-closing-glass.chakra-closing-glass-live { mix-blend-mode: normal; }
+/* Overscan the viewport, not the logo: keep its resting edges on the grid
+   while allowing the outer corners to rotate beyond those edges. */
+.chakra-closing-glass-live canvas { display: block; position: absolute; width: 106%; height: 106%; left: -3%; top: -3%; }
+
+.glass-journey { position: fixed; inset: 0; z-index: 10000; background: var(--paper); pointer-events: auto; }
+.glass-journey-stage { position: absolute; }
+.glass-journey-stage canvas { width: 100%; height: 100%; display: block; }
+html[data-glass-journey] { overflow: hidden; }
+html[data-glass-journey] .auth-form-panel,
+html[data-glass-journey] .auth-trust { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.auth-form-panel, .auth-trust { transition: opacity .5s ease, transform .65s cubic-bezier(.22,1,.36,1); }
+@media (prefers-reduced-motion: reduce) { .auth-form-panel, .auth-trust { transition: none; } }

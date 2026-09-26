@@ -1,5 +1,5 @@
-// Supplied HR_logo.svg geometry shared by the footer and its interactive variants.
+// Supplied HR_logo.svg geometry, normalized to the shared 20-unit logo height.
 export const mercorPaths = [
-  "M4.19141 0.25V7.90234H10.8857V0.25H14.8271V19.75H10.8857V12.1621H4.19141V19.75H0.25V0.25H4.19141Z",
-  "M19 0H31.8617V20H19Z"
+  "M4.420915 0.020689V7.672718H10.656559V0.020689H15.05671V19.979311H10.656559V12.391246H4.420915V19.979311H0.020689V0.020689H4.420915Z",
+  "M19.000037 0H31.861761V20H19.000037Z"
 ];

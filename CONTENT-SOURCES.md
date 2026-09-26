@@ -1,6 +1,6 @@
 # Content adaptation — September 6, 2026
 
-Trial metrics update — September 7, 2026: the Chakra trial section shows the number of linked roles, interview availability (24/7, based on candidates taking interviews at their own time), and instant report turnaround, as described at https://www.chakra.sh/. Interview duration is not published, so availability replaces that proposed metric. No unverified interview-volume, time-saved, or shortlist-speed claims are added.
+Product metrics update — September 7, 2026: user-authorized mockup figures are 10K interviews completed, 5K screening hours saved, and <24 hours to shortlist. These are illustrative design values, not verified product results.
 
 Copy is condensed and rewritten for the existing design, not reproduced wholesale.
 
@@ -22,3 +22,5 @@ Cosmetic scope deferred: original mark geometry, blue palette, and four abstract
 Header follow-up: supplied screenshot sets Products, Solutions, Resources, Pricing, Human Data; Log In, Request Demo, Create a free account. Pricing, Human Data (Astra), and signup destinations verified from https://www.hackerrank.com/ on September 6, 2026. Header-only responsive breakpoint accommodates the additional actions.
 
 Brand pass: user-supplied HR_logo.svg replaces the header, favicon, and interactive footer geometry. Original white-on-dark artwork retained; light-surface copy changes the H to ink. Brand accents use green; CTAs use black. Header actions use 12px gaps and the trial action links to /work/free-trial. Existing editorial art receives a CSS hue shift.
+
+Video quality update: replaced the 640×360 demo with the original 1920×1080 H.264 video and AAC audio from https://www.youtube.com/watch?v=96pc5eEltTU, linked by the Chakra homepage. Stream-copied without re-encoding; fast-start enabled.

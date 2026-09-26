@@ -45,11 +45,11 @@ export default function Blueprint() {
           <text fontSize="9" letterSpacing="1.2">DETAIL 01</text>
           <text y="20" fontSize="8" className="blueprint-note">R 1.000 u</text>
         </g>
-        <Annotation x={320} y={56} number="01 /" title="Research" note="Observation → discovery" dx={122} dy={24} />
-        <Annotation x={806} y={85} number="02 /" title="Engineering" note="Systems → possibility" dx={98} dy={45} />
-        <Annotation x={45} y={342} number="03 /" title="Design" note="Form follows understanding" dx={138} dy={44} />
-        <Annotation x={464} y={350} number="04 /" title="Language" note="Meaning → connection" dx={112} dy={43} />
-        <Annotation x={806} y={375} number="05 /" title="Science" note="Evidence → progress" dx={100} dy={40} />
+        <Annotation x={320} y={56} number="01 /" title="Problem solving" note="Think → code → solve" dx={122} dy={24} />
+        <Annotation x={806} y={85} number="02 /" title="Algorithms" note="Logic → efficiency" dx={98} dy={45} />
+        <Annotation x={45} y={342} number="03 /" title="System design" note="Build for scale" dx={138} dy={44} />
+        <Annotation x={464} y={350} number="04 /" title="Databases" note="Query → insight" dx={112} dy={43} />
+        <Annotation x={806} y={375} number="05 /" title="AI coding" note="Build → test → verify" dx={100} dy={40} />
 
         <g className="blueprint-registration">
           {[{x:275,y:274},{x:548,y:274},{x:766,y:274},{x:419,y:440}].map(({x,y}) => (
@@ -59,7 +59,7 @@ export default function Blueprint() {
           ))}
         </g>
         <text x="15" y="560" className="blueprint-note">HACKERRANK / DEVELOPER SKILLS</text>
-        <text x="985" y="560" textAnchor="end" className="blueprint-note">FORM STUDY · 01</text>
+        <text x="985" y="560" textAnchor="end" className="blueprint-note">SKILLS BLUEPRINT · 01</text>
       </g>
     </g>
   );
